@@ -172,6 +172,27 @@ Item {
         }
     }
 
+    DropArea {
+        anchors.fill: bg
+        enabled: card.dropTarget
+        onEntered: function(drag) {
+            if (guiBehind.overlayState === "" && drag.hasUrls) {
+                drag.accept(Qt.CopyAction);
+                card.dropHover = true;
+            } else {
+                drag.accepted = false;
+            }
+        }
+        onExited: card.dropHover = false
+        onDropped: function(drop) {
+            card.dropHover = false;
+            if (guiBehind.overlayState === "" && drop.hasUrls) {
+                drop.accept(Qt.CopyAction);
+                guiBehind.sendFilesTo(card.buddyIp, drop.urls);
+            }
+        }
+    }
+
     MouseArea {
         id: cardMouse
         anchors.fill: bg

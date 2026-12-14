@@ -171,36 +171,6 @@ void DuktoWindow::keyPressEvent(QKeyEvent *event) {
     QQuickWidget::keyPressEvent(event);
 }
 
-void DuktoWindow::dragEnterEvent(QDragEnterEvent *event)
-{
-    if (event->mimeData()->hasUrls() && mGuiBehind->canAcceptDrop())
-        event->acceptProposedAction();
-}
-
-void DuktoWindow::dragMoveEvent(QDragMoveEvent *event)
-{
-    event->acceptProposedAction();
-}
-
-void DuktoWindow::dragLeaveEvent(QDragLeaveEvent *event)
-{
-    event->accept();
-}
-
-void DuktoWindow::dropEvent(QDropEvent *event)
-{
-    const QMimeData* mimeData = event->mimeData();
-    if (!mimeData->hasUrls()) return;
-
-    QStringList files;
-    const QList<QUrl> urlList = mimeData->urls();
-    for(QList<QUrl>::const_iterator url = urlList.constBegin(); url != urlList.constEnd(); ++url)
-        files.append(url->toLocalFile());
-
-    event->acceptProposedAction();
-    mGuiBehind->sendDroppedFiles(&files);
-}
-
 void DuktoWindow::closeEvent(QCloseEvent *event)
 {
 #ifdef DESKTOP_APP

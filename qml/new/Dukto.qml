@@ -67,6 +67,21 @@ Rectangle {
          }
     }
 
+    // Window-wide fallback drop target (below everything): send page, message page,
+    // or the only device in the list. Device cards have their own DropArea on top.
+    DropArea {
+        anchors.fill: parent
+        onEntered: function(drag) { drag.accept(Qt.CopyAction) }
+        onDropped: function(drop) {
+            if (!drop.hasUrls) return;
+            drop.accept(Qt.CopyAction);
+            if (guiBehind.canAcceptDrop())
+                guiBehind.sendDroppedUrls(drop.urls);
+            else if (guiBehind.overlayState === "")
+                dropHint.show();
+        }
+    }
+
     Rectangle {
         id: duktoTopPad
         anchors.left: parent.left
@@ -143,5 +158,35 @@ Rectangle {
         target: guiBehind
         property: "overlayState"
         value: duktoOverlay.state
+    }
+
+    Rectangle {
+        id: dropHint
+        z: 100
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 24 + guiBehind.screenPadding.bottom
+        width: hintText.implicitWidth + 32
+        height: 38
+        radius: 19
+        color: theme.textColor
+        opacity: 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+
+        function show() { opacity = 1; hintTimer.restart(); }
+
+        SText {
+            id: hintText
+            anchors.centerIn: parent
+            text: "Rilascia sopra un dispositivo"
+            font.pixelSize: 13
+            color: theme.bgColor
+        }
+        Timer {
+            id: hintTimer
+            interval: 2200
+            onTriggered: dropHint.opacity = 0
+        }
     }
 }

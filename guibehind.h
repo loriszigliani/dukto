@@ -75,8 +75,11 @@ public:
     virtual ~GuiBehind();
 
     void setViewer(DuktoWindow *view);
-    bool canAcceptDrop();
+    Q_INVOKABLE bool canAcceptDrop();
     void sendDroppedFiles(QStringList *files);
+    // Drag & drop from QML: urls are file:// URLs from a DropArea
+    Q_INVOKABLE void sendDroppedUrls(const QVariantList &urls);
+    Q_INVOKABLE void sendFilesTo(const QString &ip, const QVariantList &urls);
     void close();
 
     QString currentTransferBuddy();

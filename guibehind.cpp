@@ -388,6 +388,36 @@ void GuiBehind::sendDroppedFiles(QStringList *files)
 }
 
 
+static QStringList localFilesFromUrls(const QVariantList &urls)
+{
+    QStringList files;
+    for (const QVariant &v : urls) {
+        const QString path = v.toUrl().toLocalFile();
+        if (!path.isEmpty())
+            files.append(path);
+    }
+    return files;
+}
+
+// Drop outside a device card: same rules as the old window-level drop
+void GuiBehind::sendDroppedUrls(const QVariantList &urls)
+{
+    if (!canAcceptDrop()) return;
+    QStringList files = localFilesFromUrls(urls);
+    sendDroppedFiles(&files);
+}
+
+// Drop on a device card in the main list: send straight to that device
+void GuiBehind::sendFilesTo(const QString &ip, const QVariantList &urls)
+{
+    if (!overlayState().isEmpty()) return;   // busy (transfer, terms, error) or another page open
+    if (ip.isEmpty() || ip == "IP" || mBuddiesList.buddyByIp(ip) == nullptr) return;
+    QStringList files = localFilesFromUrls(urls);
+    if (files.isEmpty()) return;
+    showSendPage(ip);
+    startTransfer(files);
+}
+
 void GuiBehind::sendSomeFiles()
 {
     // Show file selection dialog
