@@ -42,7 +42,7 @@ Flickable {
             sourceSize.width: 256
             sourceSize.height: 256
             smooth: true
-            source: "InShowSymbol.svg"
+            source: "AppIcon.svg"
         }
 
         SmoothText {
