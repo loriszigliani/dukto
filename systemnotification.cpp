@@ -22,7 +22,7 @@
 
 SystemNotification::SystemNotification(DuktoWindow *window, QObject *parent) : QObject(parent), window(window) {
 #ifdef NOTIFY_LIBNOTIFY
-    notify_init("Dukto");
+    notify_init("LanBucket");
 #endif
 }
 

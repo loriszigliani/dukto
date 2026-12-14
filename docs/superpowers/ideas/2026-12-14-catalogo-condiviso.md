@@ -24,6 +24,14 @@ Show "Concerto Arena" ─ 3 PC online
      └ v5 14:10 Luci · v4 13:52 Regia · v3 13:20 Regia   [Ripristina]
 ```
 
+## Versioning (deciso da Loris)
+
+- Le versioni **non** si basano sul nome del file: si confrontano **hash del contenuto** e **data di ultima modifica**.
+- Stesso hash = stesso contenuto, anche se il file ha nome o posizione diversa su un altro PC (nessun trasferimento inutile).
+- Hash diverso sullo stesso elemento = nuova versione; la data di ultima modifica (e il PC che l'ha prodotta) ordina le versioni e indica la più recente.
+- Due hash diversi con date sovrapposte da PC diversi = conflitto, mostrato come due versioni affiancate.
+- Nome dell'app: **LanBucket**.
+
 ## Note tecniche iniziali
 
 - Ogni PC tiene un indice dei propri file: percorso, dimensione, hash del contenuto, data ultima modifica, autore, catena di versioni.

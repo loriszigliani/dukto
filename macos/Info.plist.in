@@ -15,7 +15,7 @@
     <key>CFBundleName</key>
     <string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
     <key>CFBundleDisplayName</key>
-    <string>Dukto In Show</string>
+    <string>LanBucket</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -29,6 +29,6 @@
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Dukto In Show usa la rete locale per trovare gli altri dispositivi e inviare e ricevere file.</string>
+    <string>LanBucket usa la rete locale per trovare gli altri dispositivi e inviare e ricevere file.</string>
 </dict>
 </plist>

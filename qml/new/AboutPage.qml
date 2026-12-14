@@ -52,7 +52,7 @@ Flickable {
             anchors.topMargin: 10
             font.pixelSize: 28
             scale: 1
-            text: "Dukto In Show"
+            text: "LanBucket"
             color: theme.textColor
         }
         SText {

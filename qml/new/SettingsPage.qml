@@ -403,7 +403,7 @@ Flickable {
             Repeater {
                 model: [
                     { key: "ip", icon: "network", label: "I tuoi indirizzi IP" },
-                    { key: "about", icon: "info-circle", label: "Info su Dukto In Show" }
+                    { key: "about", icon: "info-circle", label: "Info su LanBucket" }
                 ]
                 delegate: Rectangle {
                     width: linksBox.width

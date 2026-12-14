@@ -51,7 +51,7 @@ DuktoWindow::DuktoWindow(GuiBehind *gb, QQuickWidget *parent) :
     // Configure window
 #ifdef DESKTOP_APP
     setAcceptDrops(true);
-    setWindowTitle("Dukto In Show");
+    setWindowTitle("LanBucket");
     setWindowFlags(Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowSystemMenuHint | Qt::WindowCloseButtonHint | Qt::WindowMinimizeButtonHint | Qt::WindowMaximizeButtonHint);
     // Resizable: the layout follows the window, content width is capped in QML
     setMinimumSize(380, 560);

@@ -240,7 +240,7 @@ If (APPLE)
     set(_dukto_ver_patch ${CMAKE_MATCH_1})
     set_target_properties(${PROJECT_NAME} PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/macos/Info.plist.in"
-        MACOSX_BUNDLE_BUNDLE_NAME "Dukto In Show"
+        MACOSX_BUNDLE_BUNDLE_NAME "LanBucket"
         MACOSX_BUNDLE_GUI_IDENTIFIER "it.inshow.dukto"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${_dukto_ver_major}.${_dukto_ver_minor}.${_dukto_ver_patch}"
         MACOSX_BUNDLE_BUNDLE_VERSION "${_dukto_ver_major}.${_dukto_ver_minor}.${_dukto_ver_patch}"

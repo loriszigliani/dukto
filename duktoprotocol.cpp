@@ -81,7 +81,7 @@ bool DuktoProtocol::setupTcpServer(quint16 port, QString &error)
     if (mTcpServer->isListening() == false && mTcpServer->listen(QHostAddress::AnyIPv4, mLocalTcpPort) == false) {
         switch (mTcpServer->serverError()) {
             case QAbstractSocket::AddressInUseError:
-                error = QStringLiteral("La porta TCP %1 è già usata da un'altra applicazione (forse un altro Dukto aperto). Chiudila e riprova.").arg(QString::number(port));
+                error = QStringLiteral("La porta TCP %1 è già usata da un'altra applicazione (forse un altro LanBucket o Dukto aperto). Chiudila e riprova.").arg(QString::number(port));
                 break;
             default:
                 error = QStringLiteral("Can not use TCP port %1. %2").arg(QString::number(port), mTcpServer->errorString());

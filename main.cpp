@@ -61,7 +61,7 @@ int main(int argc, char *argv[])
 
 #ifdef DESKTOP_APP
     QCommandLineParser parser;
-    parser.setApplicationDescription("Dukto is a simple, fast and multi-platform file transfer tool for LAN users.");
+    parser.setApplicationDescription("LanBucket by In Show: simple, fast LAN file transfer (based on Dukto).");
     parser.addHelpOption();
     QCommandLineOption hideOption(QStringList() << "H" << "hide", "Hide when launched");
     parser.addOption(hideOption);
