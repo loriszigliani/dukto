@@ -21,7 +21,7 @@ import QtQuick 2.14
 Rectangle {
     id: container
     implicitWidth: checkbox.implicitWidth + label.anchors.leftMargin + label.implicitWidth
-    implicitHeight: Math.max(checkbox.implicitHeight, label.implicitHeight + label.anchors.topMargin)
+    implicitHeight: Math.max(checkbox.implicitHeight, label.implicitHeight)
     color: "transparent"
 
     property bool checked: false
@@ -96,10 +96,9 @@ Rectangle {
         id: label
         font.pixelSize: 16
         color: theme.textColor
-        anchors.top: checkbox.top
+        anchors.verticalCenter: checkbox.verticalCenter
         anchors.left: checkbox.right
-        anchors.leftMargin: 4
-        anchors.topMargin: 2
+        anchors.leftMargin: 10
 
         MouseArea {
             anchors.fill: parent

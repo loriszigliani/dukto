@@ -58,13 +58,14 @@ Flickable {
             }
         }
 
-        SmoothText {
+        SText {
             id: boxTitle
             anchors.left: backIcon.right
-            anchors.top: parent.top
-            anchors.leftMargin: 15
-            anchors.topMargin: 5
-            font.pixelSize: 64
+            anchors.verticalCenter: backIcon.verticalCenter
+            anchors.verticalCenterOffset: -1
+            anchors.leftMargin: 12
+            font.family: duktofont.name
+            font.pixelSize: 28
             text: "Invia a"
             color: theme.themeColor
         }
