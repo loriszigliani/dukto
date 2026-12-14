@@ -17,6 +17,7 @@
  */
 
 #include "buddylistitemmodel.h"
+#include <QNetworkInterface>
 
 #include <QUrl>
 #include <QRegularExpression>
@@ -41,12 +42,30 @@ BuddyListItemModel::BuddyListItemModel() :
     setItemRoleNames(roleNames);
 }
 
+// First non-loopback IPv4 address of this machine, shown on the "me" card
+static QString primaryIPv4()
+{
+    const QList<QNetworkInterface> ifaces = QNetworkInterface::allInterfaces();
+    for (const QNetworkInterface &iface : ifaces) {
+        const auto flags = iface.flags();
+        if (!(flags & QNetworkInterface::IsUp) || !(flags & QNetworkInterface::IsRunning) || (flags & QNetworkInterface::IsLoopBack))
+            continue;
+        const QList<QNetworkAddressEntry> entries = iface.addressEntries();
+        for (const QNetworkAddressEntry &e : entries) {
+            if (e.ip().protocol() == QAbstractSocket::IPv4Protocol && !e.ip().isLoopback())
+                return e.ip().toString();
+        }
+    }
+    return QString();
+}
+
 void BuddyListItemModel::addMeElement()
 {
+    const QString ip = primaryIPv4();
     addBuddy("",
              0,
              Platform::getUsername() + " (tu)",
-             Platform::getHostname(),
+             ip.isEmpty() ? Platform::getHostname() : Platform::getHostname() + " · " + ip,
              Platform::getPlatformName(),
              QUrl::fromLocalFile(Platform::getAvatarPath()));
 }
@@ -81,8 +100,9 @@ void BuddyListItemModel::addBuddy(const QString &ip, qint16 port, const QString 
 
     // Set (or update) data
     it->setData(username, BuddyListItemModel::Username);
-    if (ip != "IP")
-        it->setData("su " + system, BuddyListItemModel::System);
+    // Subtitle: "HOSTNAME · IP" for peers (the "me" card gets its own IP from addMeElement)
+    if (ip != "IP" && !ip.isEmpty())
+        it->setData(system + " · " + ip, BuddyListItemModel::System);
     else
         it->setData(system, BuddyListItemModel::System);
     it->setData(platform, BuddyListItemModel::Platform);

@@ -18,164 +18,174 @@
 
 import QtQuick 2.14
 
-Flipable {
-   id: contactDelegateItem
-   width: parent == null ? 0 : parent.width
-   height: buddyIp == "" ? 94 : 64
+// Device card: avatar (photo or device icon + OS badge), name, "HOSTNAME · IP".
+// Real devices are drop targets: dropping files on the card sends them there.
+Item {
+    id: card
+    width: parent == null ? 0 : parent.width
+    height: 68
 
-   property string buddyIp
-   property alias buddyGeneric: buddyGenericImage.source
-   property alias buddyAvatar: buddyAvatarImage.source
-   property alias buddyOsLogo: buddyOsLogoImage.source
-   property alias buddyUsername: buddyUsernameText.text
-   property alias buddySystem: buddySystemText.text
-   property bool buddyShowBack: false
+    property string buddyIp
+    property alias buddyGeneric: genericHolder.genericSource
+    property alias buddyAvatar: buddyAvatarImage.source
+    property string buddyOsLogo
+    property alias buddyUsername: buddyUsernameText.text
+    property alias buddySystem: buddySystemText.text
+    property string buddyPlatform
+    property bool buddyShowBack: false
 
-   MouseArea {
-       id: buddyMouseArea
-       anchors.fill: parent
-       hoverEnabled: true
-       cursorShape: (buddyIp !== "-" && containsMouse) ? Qt.PointingHandCursor : Qt.ArrowCursor
-       onClicked: {
-           if (buddyIp !== "") {
-               guiBehind.showSendPage(buddyIp)
-           } else {
-               guiBehind.showProfilePage()
-           }
-       }
-   }
+    readonly property bool isMe: buddyIp === ""
+    readonly property bool isIpEntry: buddyIp === "IP"
+    readonly property bool dropTarget: !isMe && !isIpEntry
+    property bool dropHover: false
 
-   Rectangle {
-       x: -8
-       y: -6
-       width: parent.width - 12
-       height: 76
-       radius: 12
-       color: theme.lighterBgColor
-       border.color: theme.borderColor
-       visible: buddyIp !== "-" && buddyIp !== "" && buddyMouseArea.containsMouse
-   }
+    readonly property string platformLower: buddyPlatform.toLowerCase()
+    readonly property string deviceIcon: isIpEntry ? "world"
+        : ((platformLower === "android" || platformLower === "ios" || platformLower === "symbian"
+            || platformLower === "blackberry" || platformLower === "windowsphone") ? "device-mobile" : "device-desktop")
+    readonly property string osIcon: platformLower === "windows" ? "brand-windows"
+        : (platformLower === "macintosh" || platformLower === "ios") ? "brand-apple"
+        : platformLower === "android" ? "brand-android"
+        : platformLower === "linux" ? "brand-ubuntu" : ""
 
-   front: Item {
-       id: temp
-       width: contactDelegateItem.width
+    readonly property color cardColor: dropHover ? theme.lighterBgColor
+        : (cardMouse.containsMouse && !isMe ? theme.lighterBgColor : (isMe ? "transparent" : theme.bgColor))
 
-       Flipable {
-           id: flipableAvatar
-           width: 64
-           height: 64
+    Rectangle {
+        id: bg
+        anchors.fill: parent
+        anchors.rightMargin: 16
+        radius: 14
+        color: card.cardColor
+        border.width: card.dropHover ? 2 : 1
+        border.color: card.dropHover ? theme.themeColor
+                     : (card.isMe ? "transparent" : theme.borderColor)
+        Behavior on color { ColorAnimation { duration: 150 } }
 
-           front: Rectangle {
-               anchors.fill: parent
-               color: theme.themeColor
-               Image {
-                   anchors.fill: parent
-                   source: "TileGradient.png"; visible: false
-               }
-               Image {
-                   id: buddyGenericImage
-                   anchors.fill: parent
-                   visible: buddyAvatarImage.status !== Image.Ready
-               }
-               Image {
-                   id: buddyAvatarImage
-                   anchors.fill: parent
-                   smooth: true
-                   cache: false
-                   visible: status === Image.Ready
-               }
-           }
+        // Avatar
+        Item {
+            id: avatar
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: 44
+            height: 44
 
-           back: Rectangle {
-               anchors.fill: parent
-               color: theme.themeColor
-               Image {
-                   anchors.fill: parent
-                   source: "TileGradient.png"; visible: false
-               }
-               Image {
-                   id: buddyOsLogoImage
-                   anchors.fill: parent
-               }
-           }
-
-           transform: Rotation {
-                id: innerRotation
-                origin.x: 32
-                origin.y: 32
-                axis.x: 1; axis.y: 0; axis.z: 0
-                angle: 0
-           }
-
-           states: [
-               State {
-                name: "OsState"
-                when: buddyShowBack
-           }]
-
-           transitions: [
-                Transition {
-                    from: ""
-                    to: "OsState"
-                    SequentialAnimation {
-                        NumberAnimation { target: innerRotation; property: "angle"; from: 0; to: 180; duration: 400; easing.type: Easing.OutQuad }
-                        PauseAnimation { duration: 3000 }
-                        NumberAnimation { target: innerRotation; property: "angle"; from: 180; to: 0; duration: 400; easing.type: Easing.OutQuad }
-                    }
+            Rectangle {
+                id: genericHolder
+                property string genericSource
+                anchors.fill: parent
+                radius: 12
+                color: card.isIpEntry || card.dropHover ? theme.themeColor : theme.darkerBgColor
+                visible: buddyAvatarImage.status !== Image.Ready || card.isIpEntry
+                Icon {
+                    anchors.centerIn: parent
+                    name: card.dropHover ? "upload" : card.deviceIcon
+                    size: 24
+                    color: card.isIpEntry || card.dropHover ? "#ffffff" : theme.textColor
                 }
-           ]
-       }
-       SText {
-           id: buddyUsernameText
-           anchors.top:  flipableAvatar.top
-           anchors.topMargin: 8
-           anchors.left: flipableAvatar.right
-           anchors.leftMargin: 10
-           anchors.right: parent.right
-           anchors.rightMargin: 20
-           font.pixelSize: 17
-           font.family: duktofont.name
-           elide: Text.ElideRight
-           color: theme.textColor
-       }
-       SText {
-           id: buddySystemText
-           anchors.left: flipableAvatar.right
-           anchors.leftMargin: 10
-           anchors.top: buddyUsernameText.bottom
-           anchors.topMargin: 5
-           anchors.right: parent.right
-           anchors.rightMargin: 20
-           font.pixelSize: 13
-           elide: Text.ElideRight
-           color: theme.dimmedTextColor
-       }
-   }
+            }
 
-   transform: Rotation {
-        id: rotation
-        origin.x: 32
-        origin.y: 32
-        axis.x: 1; axis.y: 0; axis.z: 0     // set axis.y to 1 to rotate around y-axis
-        angle: 0    // the default angle
-   }
+            Image {
+                id: buddyAvatarImage
+                anchors.fill: parent
+                smooth: true
+                cache: false
+                fillMode: Image.PreserveAspectCrop
+                visible: status === Image.Ready && !card.isIpEntry
+            }
+            // rounds the photo corners by painting the card color over them
+            Rectangle {
+                visible: buddyAvatarImage.visible
+                anchors.centerIn: parent
+                width: parent.width + 8
+                height: parent.height + 8
+                radius: 16
+                color: "transparent"
+                border.width: 4
+                border.color: bg.color === "#00000000" ? theme.bgColor : bg.color
+            }
 
-   NumberAnimation { id: addAnimation; target: rotation; property: "angle"; from: -90; to: 0; duration: 300; easing.type: Easing.OutCubic }
-   SequentialAnimation {
-       id: removeAnimation
-       PropertyAction { target: contactDelegateItem; property: "ListView.delayRemove"; value: true }
-       NumberAnimation { target: rotation; property: "angle"; from: 0; to: -90; duration: 300; easing.type: Easing.InCubic }
-       PropertyAction { target: contactDelegateItem; property: "ListView.delayRemove"; value: false }
-   }
-   ListView.onAdd: addAnimation.start()
-   ListView.onRemove: removeAnimation.start()
+            // OS badge
+            Rectangle {
+                visible: card.osIcon !== "" && !card.dropHover
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.rightMargin: -5
+                anchors.bottomMargin: -5
+                width: 20
+                height: 20
+                radius: 10
+                color: theme.lighterBgColor
+                border.color: theme.borderColor
+                Icon {
+                    anchors.centerIn: parent
+                    name: card.osIcon
+                    size: 13
+                    color: theme.textColor
+                }
+            }
+        }
 
-   Rectangle {
-       color: theme.themeColor
-       x: 40
-       width: parent.width - 80
-       height: 1
-       y: parent.height - 10
-       visible: buddyIp == ""
-   }
+        SText {
+            id: buddyUsernameText
+            anchors.left: avatar.right
+            anchors.leftMargin: 14
+            anchors.right: chevron.left
+            anchors.rightMargin: 8
+            anchors.bottom: parent.verticalCenter
+            anchors.bottomMargin: 1
+            font.pixelSize: 16
+            font.family: duktofont.name
+            elide: Text.ElideRight
+            color: theme.textColor
+        }
+        SText {
+            id: buddySystemText
+            visible: !card.dropHover
+            anchors.left: buddyUsernameText.left
+            anchors.right: buddyUsernameText.right
+            anchors.top: parent.verticalCenter
+            anchors.topMargin: 3
+            font.pixelSize: 12
+            elide: Text.ElideMiddle
+            color: theme.dimmedTextColor
+        }
+        SText {
+            visible: card.dropHover
+            anchors.left: buddyUsernameText.left
+            anchors.top: parent.verticalCenter
+            anchors.topMargin: 3
+            text: "Rilascia per inviare"
+            font.pixelSize: 12
+            color: theme.themeColor
+        }
+
+        Icon {
+            id: chevron
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            name: card.isMe ? "" : "chevron-right"
+            size: 16
+            color: theme.dimmedTextColor
+        }
+    }
+
+    MouseArea {
+        id: cardMouse
+        anchors.fill: bg
+        hoverEnabled: true
+        cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: {
+            if (!card.isMe)
+                guiBehind.showSendPage(buddyIp)
+            else
+                guiBehind.showProfilePage()
+        }
+    }
+
+    opacity: 0
+    Component.onCompleted: opacity = 1
+    Behavior on opacity { NumberAnimation { duration: 250 } }
 }

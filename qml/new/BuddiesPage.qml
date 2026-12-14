@@ -45,9 +45,10 @@ Item {
     ListView {
         id: buddiesList
         anchors.fill: parent
-        spacing: 10
-        anchors.leftMargin: 25
+        spacing: 8
+        anchors.leftMargin: 16
         anchors.rightMargin: 0
+        anchors.topMargin: 4
         model: buddiesListData // EsempioDati {}
 
         Component {
@@ -60,6 +61,7 @@ Item {
                  buddySystem: system
                  buddyOsLogo: oslogo
                  buddyShowBack: showback
+                 buddyPlatform: platform
              }
          }
 
