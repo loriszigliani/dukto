@@ -55,7 +55,7 @@ Rectangle {
         Rectangle {
             id: indicator
             anchors.top: parent.top
-            color: checked ? theme.themeColor : theme.bgColor
+            color: checked ? theme.themeColor : theme.inactiveTextColor
             height: parent.height
             width: height
             radius: height / 2

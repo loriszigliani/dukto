@@ -67,7 +67,7 @@ Flickable {
             font.family: duktofont.name
             font.pixelSize: 28
             text: "Invia a"
-            color: theme.themeColor
+            color: theme.textColor
         }
 
         BuddyListElement {

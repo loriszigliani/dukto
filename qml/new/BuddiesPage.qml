@@ -45,10 +45,10 @@ Item {
     ListView {
         id: buddiesList
         anchors.fill: parent
-        spacing: 8
-        anchors.leftMargin: 16
-        anchors.rightMargin: 0
-        anchors.topMargin: 4
+        spacing: 10
+        anchors.leftMargin: 20
+        anchors.rightMargin: 4
+        anchors.topMargin: 12
         model: buddiesListData // EsempioDati {}
 
         Component {

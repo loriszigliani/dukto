@@ -20,6 +20,7 @@ import QtQuick 2.14
 
 Rectangle {
     color: "transparent"
+    clip: true
     state: guiBehind.showTermsOnStart ? "termspage" : (guiBehind.initError !== "" ? "initerr" : "")
 
     onStateChanged: guiBehind.overlayState = state

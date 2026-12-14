@@ -62,7 +62,7 @@ Rectangle {
         font.family: duktofont.name
         font.pixelSize: 28
         text: "Testo"
-        color: theme.themeColor
+        color: theme.textColor
     }
 
     SText {

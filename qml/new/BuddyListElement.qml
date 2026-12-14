@@ -23,7 +23,7 @@ import QtQuick 2.14
 Item {
     id: card
     width: parent == null ? 0 : parent.width
-    height: 68
+    height: 76
 
     property string buddyIp
     property alias buddyGeneric: genericHolder.genericSource
@@ -66,10 +66,10 @@ Item {
         Item {
             id: avatar
             anchors.left: parent.left
-            anchors.leftMargin: 12
+            anchors.leftMargin: 14
             anchors.verticalCenter: parent.verticalCenter
-            width: 44
-            height: 44
+            width: 48
+            height: 48
 
             Rectangle {
                 id: genericHolder
@@ -135,7 +135,7 @@ Item {
             anchors.rightMargin: 8
             anchors.bottom: parent.verticalCenter
             anchors.bottomMargin: 1
-            font.pixelSize: 16
+            font.pixelSize: 17
             font.family: duktofont.name
             elide: Text.ElideRight
             color: theme.textColor
@@ -146,8 +146,8 @@ Item {
             anchors.left: buddyUsernameText.left
             anchors.right: buddyUsernameText.right
             anchors.top: parent.verticalCenter
-            anchors.topMargin: 3
-            font.pixelSize: 12
+            anchors.topMargin: 4
+            font.pixelSize: 13
             elide: Text.ElideMiddle
             color: theme.dimmedTextColor
         }
@@ -157,7 +157,7 @@ Item {
             anchors.top: parent.verticalCenter
             anchors.topMargin: 3
             text: "Rilascia per inviare"
-            font.pixelSize: 12
+            font.pixelSize: 13
             color: theme.themeColor
         }
 

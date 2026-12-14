@@ -37,7 +37,7 @@ Item {
     Image {
         id: brandLogo
         anchors.left: parent.left
-        anchors.leftMargin: 18
+        anchors.leftMargin: 20
         anchors.top: parent.top
         anchors.topMargin: 14
         height: 34
@@ -49,7 +49,7 @@ Item {
 
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: 14
         anchors.verticalCenter: brandLogo.verticalCenter
         spacing: 2
 
@@ -100,6 +100,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: divider.top
         anchors.leftMargin: 14
+        anchors.bottomMargin: 2
         height: 40
 
         BackButton {
@@ -117,7 +118,7 @@ Item {
 
         SText {
             anchors.left: backArrow.right
-            anchors.leftMargin: tabBar.state === "buddies" ? 6 : 6
+            anchors.leftMargin: tabBar.state === "buddies" ? 12 : 8
             anchors.verticalCenter: parent.verticalCenter
             text: tabBar.state === "recent" ? "Recenti" : (tabBar.state === "about" ? "Info" : "Dispositivi")
             font.family: duktofont.name

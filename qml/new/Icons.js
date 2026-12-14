@@ -28,5 +28,7 @@ var cp = {
     "brand-apple": "\uec17",
     "brand-android": "\uec16",
     "brand-ubuntu": "\uef59",
-    "device-tablet": "\uea8c"
+    "device-tablet": "\uea8c",
+    "sun": "\ueb30",
+    "moon": "\ueaf8"
 };

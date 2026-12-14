@@ -69,7 +69,7 @@ Flickable {
             font.family: duktofont.name
             font.pixelSize: 28
             text: "Impostazioni"
-            color: theme.themeColor
+            color: theme.textColor
         }
 
         SText {
@@ -297,18 +297,53 @@ Flickable {
                 }
             }
         }
-        ModeSwitch {
+        Row {
             id: modeSwitch
             visible: !tmswitch.checked
-            anchors.top: tmswitch.top
-            anchors.left: tmswitch.right
-            anchors.leftMargin: 10
-            anchors.topMargin: 0
+            height: visible ? 36 : 0
+            anchors.top: tmswitch.bottom
+            anchors.left: labelPath.left
+            anchors.topMargin: visible ? 12 : 0
+            spacing: 8
+            Repeater {
+                model: [ { dark: false, icon: "sun", label: "Chiaro" }, { dark: true, icon: "moon", label: "Scuro" } ]
+                delegate: Rectangle {
+                    readonly property bool active: guiBehind.darkMode === modelData.dark
+                    width: 104
+                    height: 36
+                    radius: 10
+                    color: active ? theme.themeColor : (segMouse.containsMouse ? theme.darkerBgColor : theme.lighterBgColor)
+                    border.color: active ? theme.themeColor : theme.borderColor
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: modelData.icon
+                            size: 18
+                            color: parent.parent.active ? "#ffffff" : theme.textColor
+                        }
+                        SText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.label
+                            font.pixelSize: 14
+                            color: parent.parent.active ? "#ffffff" : theme.textColor
+                        }
+                    }
+                    MouseArea {
+                        id: segMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: guiBehind.darkMode = modelData.dark
+                    }
+                }
+            }
         }
 
         CheckBox {
             id: nswitch
-            anchors.top: tmswitch.bottom
+            anchors.top: modeSwitch.bottom
             anchors.left: labelPath.left
             anchors.topMargin: 15
             text: "Attiva notifiche"

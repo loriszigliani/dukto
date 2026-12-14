@@ -159,6 +159,9 @@ void GuiBehind::setViewer(DuktoWindow *view) {
     view->setSource(QUrl("qrc:/qml/dukto/Dukto.qml"));
 #ifdef DESKTOP_APP
     view->restoreGeometry(gSettings->windowGeometry());
+    // Default size (also upgrades the old fixed 350px window)
+    if (view->width() < 420 || view->height() < 640)
+        view->resize(qMax(view->width(), 420), qMax(view->height(), 640));
 #else
     view->showMaximized();
 #endif

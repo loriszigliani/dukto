@@ -20,6 +20,7 @@ import QtQuick 2.14
 
 Rectangle {
     id: mainElement
+    color: theme.bgColor
 
     FontLoader {
         id: duktofont
@@ -124,10 +125,11 @@ Rectangle {
             color: theme.bgColor
         }
 
+        // Content column: follows the window, capped so it stays readable when maximized
         DuktoInner {
             id: duktoInner
-            anchors.left: duktoLeftPad.right
-            anchors.right: duktoRightPad.left
+            x: duktoLeftPad.width + Math.max(0, (parent.width - duktoLeftPad.width - duktoRightPad.width - width) / 2)
+            width: Math.min(parent.width - duktoLeftPad.width - duktoRightPad.width, 680)
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             Connections {

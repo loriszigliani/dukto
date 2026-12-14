@@ -52,9 +52,9 @@ DuktoWindow::DuktoWindow(GuiBehind *gb, QQuickWidget *parent) :
 #ifdef DESKTOP_APP
     setAcceptDrops(true);
     setWindowTitle("Dukto In Show");
-    setWindowFlags(Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowSystemMenuHint | Qt::WindowCloseButtonHint | Qt::WindowMinimizeButtonHint);
-    setMaximumWidth(350);
-    setMinimumSize(350, 520);
+    setWindowFlags(Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowSystemMenuHint | Qt::WindowCloseButtonHint | Qt::WindowMinimizeButtonHint | Qt::WindowMaximizeButtonHint);
+    // Resizable: the layout follows the window, content width is capped in QML
+    setMinimumSize(380, 560);
     setWindowIcon(QIcon(":/dukto.png"));
 #endif
 
