@@ -229,6 +229,22 @@ If (APPLE)
     set_source_files_properties("dukto.icns" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     target_sources(${PROJECT_NAME} PRIVATE ${MACOSX_BUNDLE_ICON_FILE})
     set_property(TARGET ${PROJECT_NAME} PROPERTY MACOSX_BUNDLE 1)
+    # Custom Info.plist: macOS 15+ blocks outgoing LAN connections for apps
+    # without NSLocalNetworkUsageDescription (discovery works, sending fails).
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/version.h" _dukto_ver)
+    string(REGEX MATCH "#define VERSION_MAJOR ([0-9]+)" _ ${_dukto_ver})
+    set(_dukto_ver_major ${CMAKE_MATCH_1})
+    string(REGEX MATCH "#define VERSION_MINOR ([0-9]+)" _ ${_dukto_ver})
+    set(_dukto_ver_minor ${CMAKE_MATCH_1})
+    string(REGEX MATCH "#define VERSION_PATCH ([0-9]+)" _ ${_dukto_ver})
+    set(_dukto_ver_patch ${CMAKE_MATCH_1})
+    set_target_properties(${PROJECT_NAME} PROPERTIES
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/macos/Info.plist.in"
+        MACOSX_BUNDLE_BUNDLE_NAME "Dukto"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.xuzhen.dukto"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${_dukto_ver_major}.${_dukto_ver_minor}.${_dukto_ver_patch}"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${_dukto_ver_major}.${_dukto_ver_minor}.${_dukto_ver_patch}"
+    )
     find_library(CORE_SERVICES CoreServices REQUIRED)
     target_link_options(${PROJECT_NAME} PRIVATE "${CORE_SERVICES}/CoreServices.tbd")
 endif()
