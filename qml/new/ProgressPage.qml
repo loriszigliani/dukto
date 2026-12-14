@@ -42,7 +42,7 @@ Rectangle {
         }
 
         Image {
-            source: "BottomShadow.png"
+            source: "BottomShadow.png"; visible: false
             anchors.bottom: backRecangle.top
             anchors.left: backRecangle.left
             anchors.right: backRecangle.right
@@ -50,7 +50,7 @@ Rectangle {
         }
 
         Image {
-            source: "TopShadow.png"
+            source: "TopShadow.png"; visible: false
             anchors.top: backRecangle.bottom
             anchors.left: backRecangle.left
             anchors.right: backRecangle.right
@@ -60,7 +60,7 @@ Rectangle {
         Image {
             anchors.top: parent.top
             anchors.left: parent.left
-            source: "PanelGradient.png"
+            source: "PanelGradient.png"; visible: false
         }
 
         SmoothText {
@@ -105,7 +105,7 @@ Rectangle {
             anchors.leftMargin: 17
             anchors.rightMargin: 17
             anchors.topMargin: 10
-            color: theme.themeLighterColor
+            color: theme.themeColor
             height: 40
 
             Rectangle {
@@ -125,7 +125,7 @@ Rectangle {
             anchors.rightMargin: 17
             anchors.bottomMargin: 17
             width: 75
-            label: "Abort"
+            label: "Annulla"
             Connections {
                 function onClicked() {
                     guiBehind.abortTransfer()

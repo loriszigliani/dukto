@@ -44,7 +44,7 @@ Rectangle {
         }
 
         Image {
-            source: "BottomShadow.png"
+            source: "BottomShadow.png"; visible: false
             anchors.bottom: backRecangle.top
             anchors.left: backRecangle.left
             anchors.right: backRecangle.right
@@ -52,7 +52,7 @@ Rectangle {
         }
 
         Image {
-            source: "TopShadow.png"
+            source: "TopShadow.png"; visible: false
             anchors.top: backRecangle.bottom
             anchors.left: backRecangle.left
             anchors.right: backRecangle.right
@@ -62,7 +62,7 @@ Rectangle {
         Image {
             anchors.top: parent.top
             anchors.left: parent.left
-            source: "PanelGradient.png"
+            source: "PanelGradient.png"; visible: false
         }
 
         Image {
@@ -91,7 +91,7 @@ Rectangle {
             anchors.leftMargin: 15
             anchors.topMargin: 5
             font.pixelSize: 64
-            text: "Profile"
+            text: "Profilo"
         }
 
         Item {
@@ -107,7 +107,7 @@ Rectangle {
                 anchors.top: parent.top
                 anchors.topMargin: 16
                 font.pixelSize: 16
-                text: "Your Name:"
+                text: "Il tuo nome:"
                 color: theme.themeTextColor
             }
 
@@ -151,7 +151,7 @@ Rectangle {
                 anchors.top: nameRect.bottom
                 anchors.topMargin: 10
                 font.pixelSize: 16
-                text: "Your Avatar:"
+                text: "La tua immagine:"
                 color: theme.themeTextColor
             }
 

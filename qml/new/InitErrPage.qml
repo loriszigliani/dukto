@@ -44,7 +44,7 @@ Rectangle {
         }
 
         Image {
-            source: "BottomShadow.png"
+            source: "BottomShadow.png"; visible: false
             anchors.bottom: backRecangle.top
             anchors.left: backRecangle.left
             anchors.right: backRecangle.right
@@ -52,7 +52,7 @@ Rectangle {
         }
 
         Image {
-            source: "TopShadow.png"
+            source: "TopShadow.png"; visible: false
             anchors.top: backRecangle.bottom
             anchors.left: backRecangle.left
             anchors.right: backRecangle.right
@@ -62,7 +62,7 @@ Rectangle {
         Image {
             anchors.top: parent.top
             anchors.left: parent.left
-            source: "PanelGradient.png"
+            source: "PanelGradient.png"; visible: false
         }
 
         SmoothText {
@@ -72,7 +72,7 @@ Rectangle {
             anchors.leftMargin: 60
             anchors.topMargin: 5
             font.pixelSize: 64
-            text: "Initializing..."
+            text: "Avvio in corso..."
         }
 
         SText {

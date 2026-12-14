@@ -21,10 +21,11 @@ import QtQuick 2.14
 Rectangle {
     id: button
     width: 150
-    height: 30
+    height: 36
+    radius: 10
     border.color: buttonEnabled ? theme.themeColor : theme.disabledColor
-    border.width: 2
-    color: buttonArea.containsMouse ? (buttonArea.pressed ? theme.darkerBgColor : theme.lighterBgColor) : theme.bgColor
+    border.width: 1.5
+    color: buttonArea.containsMouse ? (buttonArea.pressed ? theme.darkerBgColor : theme.lighterBgColor) : "transparent"
     clip: true
 
     property bool buttonEnabled: true
@@ -37,7 +38,7 @@ Rectangle {
         color: buttonEnabled ? theme.themeColor : theme.disabledColor
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        font.pixelSize: 12
+        font.pixelSize: 14
     }
 
     MouseArea {

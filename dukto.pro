@@ -149,7 +149,7 @@ mac {
     QMAKE_APPLE_DEVICE_ARCHS = x86_64 arm64
     # macOS 15+ blocks outgoing LAN connections without NSLocalNetworkUsageDescription
     QMAKE_INFO_PLIST = $$PWD/macos/Info.qmake.plist
-    QMAKE_TARGET_BUNDLE_PREFIX = io.github.xuzhen
+    QMAKE_TARGET_BUNDLE_PREFIX = it.inshow
 }
 
 android {

@@ -29,7 +29,7 @@ Rectangle {
 
     Image {
         anchors.fill: parent
-        source: "TileGradient.png"
+        source: "TileGradient.png"; visible: false
     }
 
     MouseArea {

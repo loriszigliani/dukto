@@ -45,7 +45,7 @@ void BuddyListItemModel::addMeElement()
 {
     addBuddy("",
              0,
-             Platform::getUsername() + " (You)",
+             Platform::getUsername() + " (tu)",
              Platform::getHostname(),
              Platform::getPlatformName(),
              QUrl::fromLocalFile(Platform::getAvatarPath()));
@@ -55,8 +55,8 @@ void BuddyListItemModel::addIpElement()
 {
     addBuddy("IP",
              0,
-             "IP connection",
-             "Send data to a remote device",
+             "Connessione IP",
+             "Invia a un indirizzo IP remoto",
              "IP",
              QUrl(""));
 }
@@ -82,7 +82,7 @@ void BuddyListItemModel::addBuddy(const QString &ip, qint16 port, const QString 
     // Set (or update) data
     it->setData(username, BuddyListItemModel::Username);
     if (ip != "IP")
-        it->setData("at " + system, BuddyListItemModel::System);
+        it->setData("su " + system, BuddyListItemModel::System);
     else
         it->setData(system, BuddyListItemModel::System);
     it->setData(platform, BuddyListItemModel::Platform);
@@ -213,7 +213,7 @@ void BuddyListItemModel::updateMeElement()
         url.setQuery("m=" + QString::number(++seq));
         mMeItem->setData(url, BuddyListItemModel::Avatar);
     }
-    mMeItem->setData(Platform::getUsername() + " (You)", BuddyListItemModel::Username);
+    mMeItem->setData(Platform::getUsername() + " (tu)", BuddyListItemModel::Username);
 }
 
 QString BuddyListItemModel::getMeGenericAvatar() {

@@ -66,8 +66,8 @@ Flickable {
             anchors.leftMargin: 15
             anchors.topMargin: 5
             font.pixelSize: 64
-            text: "Send data to"
-            color: theme.themeLighterColor
+            text: "Invia a"
+            color: theme.themeColor
         }
 
         BuddyListElement {
@@ -170,7 +170,7 @@ Flickable {
             anchors.topMargin: 35
             font.pixelSize: 17
             color: theme.textColor
-            text: "What do you want to do?"
+            text: "Cosa vuoi inviare?"
         }
 
         ButtonDark {
@@ -180,7 +180,7 @@ Flickable {
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
             buttonEnabled: guiBehind.currentTransferBuddy !== ""
-            label: "Send some text"
+            label: "Invia testo"
             Connections {
                 function onClicked() {
                     sendPage.showTextPage();
@@ -194,7 +194,7 @@ Flickable {
             anchors.topMargin: 15
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
-            label: "Send text from clipboard"
+            label: "Invia testo dagli appunti"
             buttonEnabled: guiBehind.clipboardTextAvailable && (guiBehind.currentTransferBuddy !== "")
             Connections {
                 function onClicked() {
@@ -210,7 +210,7 @@ Flickable {
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
             buttonEnabled: guiBehind.currentTransferBuddy !== ""
-            label: "Send some files"
+            label: "Invia file"
             Connections {
                 function onClicked() {
                     guiBehind.sendSomeFiles()
@@ -225,7 +225,7 @@ Flickable {
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
             buttonEnabled: guiBehind.currentTransferBuddy !== ""
-            label: "Send a folder"
+            label: "Invia una cartella"
             Connections {
                 function onClicked() {
                     guiBehind.sendFolder()
@@ -241,7 +241,7 @@ Flickable {
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
             buttonEnabled: guiBehind.currentTransferBuddy !== ""
-            label: "Send a screenshot"
+            label: "Invia uno screenshot"
             Connections {
                 function onClicked() {
                     guiBehind.sendScreen()
@@ -259,7 +259,7 @@ Flickable {
             wrapMode: Text.Wrap
             font.pixelSize: 14
             color: theme.dimmedTextColor
-            text: "Or simply drag & drop some files and folders over this window to send them to your buddy."
+            text: "Oppure trascina file e cartelle su questa finestra per inviarli."
         }
     }
 }

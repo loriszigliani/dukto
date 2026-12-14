@@ -35,7 +35,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: "TileGradient.png"
+            source: "TileGradient.png"; visible: false
         }
 
         SText {
@@ -44,7 +44,7 @@ Item {
             anchors.margins: 10
             font.pixelSize: 14
             wrapMode: Text.WordWrap
-            text: "New version " + guiBehind.latestVersion + " is available, click here to download it!"
+            text: "Nuova versione " + guiBehind.latestVersion + " is available, click here to download it!"
         }
 
         MouseArea {
@@ -60,7 +60,7 @@ Item {
             width: parent.width
             height: 4
             anchors.bottom: parent.bottom
-            color: theme.themeLighterColor
+            color: theme.themeColor
 
             Behavior on x { NumberAnimation { duration: timer.interval } }
         }

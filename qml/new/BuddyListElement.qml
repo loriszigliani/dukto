@@ -46,16 +46,14 @@ Flipable {
    }
 
    Rectangle {
-       anchors.fill: parent
-       color: "transparent"
-       visible: buddyIp !== "-" && buddyMouseArea.containsMouse;
-       Rectangle {
-           anchors.right: parent.right
-           anchors.top: parent.top
-           height: 64
-           width: 5
-           color: theme.themeLighterColor
-       }
+       x: -8
+       y: -6
+       width: parent.width - 12
+       height: 76
+       radius: 12
+       color: theme.lighterBgColor
+       border.color: theme.borderColor
+       visible: buddyIp !== "-" && buddyIp !== "" && buddyMouseArea.containsMouse
    }
 
    front: Item {
@@ -72,7 +70,7 @@ Flipable {
                color: theme.themeColor
                Image {
                    anchors.fill: parent
-                   source: "TileGradient.png"
+                   source: "TileGradient.png"; visible: false
                }
                Image {
                    id: buddyGenericImage
@@ -93,7 +91,7 @@ Flipable {
                color: theme.themeColor
                Image {
                    anchors.fill: parent
-                   source: "TileGradient.png"
+                   source: "TileGradient.png"; visible: false
                }
                Image {
                    id: buddyOsLogoImage
@@ -135,7 +133,8 @@ Flipable {
            anchors.leftMargin: 10
            anchors.right: parent.right
            anchors.rightMargin: 20
-           font.pixelSize: 16
+           font.pixelSize: 17
+           font.family: duktofont.name
            elide: Text.ElideRight
            color: theme.textColor
        }
@@ -147,9 +146,9 @@ Flipable {
            anchors.topMargin: 5
            anchors.right: parent.right
            anchors.rightMargin: 20
-           font.pixelSize: 14
+           font.pixelSize: 13
            elide: Text.ElideRight
-           color: theme.textColor
+           color: theme.dimmedTextColor
        }
    }
 

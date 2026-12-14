@@ -51,7 +51,7 @@ DuktoWindow::DuktoWindow(GuiBehind *gb, QQuickWidget *parent) :
     // Configure window
 #ifdef DESKTOP_APP
     setAcceptDrops(true);
-    setWindowTitle("Dukto");
+    setWindowTitle("Dukto In Show");
     setWindowFlags(Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowSystemMenuHint | Qt::WindowCloseButtonHint | Qt::WindowMinimizeButtonHint);
     setMaximumWidth(350);
     setMinimumSize(350, 520);

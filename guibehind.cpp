@@ -84,7 +84,8 @@ GuiBehind::GuiBehind() : QObject(nullptr)
     mDuktoProtocol.setDestDir(gSettings->destPath());
 
     // Set current theme color & mode
-    mTheme.setThemeColor(gSettings->themeColor());
+    // Brand color is fixed (In Show), ignore any color saved by older versions
+    mTheme.setThemeColor(Theme::DEFAULT_THEME_COLOR);
     if (gSettings->autoMode()) {
         setThemeMode(Platform::isDarkTheme());
     } else {
@@ -240,11 +241,11 @@ void GuiBehind::transferStatusUpdate(qint64 total, qint64 partial)
 {
     // Stats formatting
     if (total < 1024)
-        setCurrentTransferStats(QString::number(partial) + " B of " + QString::number(total) + " B");
+        setCurrentTransferStats(QString::number(partial) + " B di " + QString::number(total) + " B");
     else if (total < 1048576)
-        setCurrentTransferStats(QString::number(partial * 1.0 / 1024, 'f', 1) + " KB of " + QString::number(total * 1.0 / 1024, 'f', 1) + " KB");
+        setCurrentTransferStats(QString::number(partial * 1.0 / 1024, 'f', 1) + " KB di " + QString::number(total * 1.0 / 1024, 'f', 1) + " KB");
     else
-        setCurrentTransferStats(QString::number(partial * 1.0 / 1048576, 'f', 1) + " MB of " + QString::number(total * 1.0 / 1048576, 'f', 1) + " MB");
+        setCurrentTransferStats(QString::number(partial * 1.0 / 1048576, 'f', 1) + " MB di " + QString::number(total * 1.0 / 1048576, 'f', 1) + " MB");
 
     double percent = partial * 1.0 / total * 100;
     setCurrentTransferProgress(percent);
@@ -505,8 +506,8 @@ void GuiBehind::sendScreenStage2() {
             error = tempFile.errorString();
         }
     }
-    setMessagePageTitle("Error");
-    setMessagePageText("Sorry, an error has occurred while sending your screenshot...\n\n" + error);
+    setMessagePageTitle("Errore");
+    setMessagePageText("Si è verificato un errore durante l'invio dello screenshot...\n\n" + error);
     setMessagePageBackState("send");
 }
 
@@ -549,8 +550,8 @@ bool GuiBehind::prepareStartTransfer(QString *ip, qint16 *port)
             if (match.hasMatch() == false) {
 
                 // Malformed destination
-                setMessagePageTitle("Send");
-                setMessagePageText("Hey, take a look at your destination, it appears to be malformed!");
+                setMessagePageTitle("Invio");
+                setMessagePageText("Controlla la destinazione: l'indirizzo non sembra valido.");
                 setMessagePageBackState("send");
                 emit gotoMessagePage();
                 return false;
@@ -580,7 +581,7 @@ bool GuiBehind::prepareStartTransfer(QString *ip, qint16 *port)
 
     // Update GUI for file transfer
     setCurrentTransferSending(true);
-    setCurrentTransferStats("Connecting...");
+    setCurrentTransferStats("Connessione...");
     setCurrentTransferItem("");
     setCurrentTransferProgress(0);
     emit transferStart();
@@ -590,11 +591,11 @@ bool GuiBehind::prepareStartTransfer(QString *ip, qint16 *port)
 void GuiBehind::sendFileComplete()
 {
     // Show completed message
-    setMessagePageTitle("Send");
+    setMessagePageTitle("Invio");
 #ifdef DESKTOP_APP
-    setMessagePageText("Your data has been sent to your buddy!\n\nDo you want to send other files to your buddy? Just drag and drop them here!");
+    setMessagePageText("Invio completato!\n\nVuoi inviare altro? Trascina qui file e cartelle.");
 #else
-    setMessagePageText("Your data has been sent to your buddy!");
+    setMessagePageText("Invio completato!");
 #endif
     setMessagePageBackState("send");
 
@@ -663,7 +664,7 @@ bool GuiBehind::canAcceptDrop()
 void GuiBehind::sendFileError(const QString &error)
 {
     QString errorText = "Sorry, an error has occurred while sending your data...\n\n" + error;
-    setMessagePageTitle("Error");
+    setMessagePageTitle("Errore");
     setMessagePageText(errorText);
     setMessagePageBackState("send");
 
@@ -684,7 +685,7 @@ void GuiBehind::receiveFileCancelled(const QString &error)
 {
     if (error.isEmpty() == false) {
         QString errorText = "An error has occurred during the transfer... The data you received could be incomplete or broken.\n\n" + error;
-        setMessagePageTitle("Error");
+        setMessagePageTitle("Errore");
         setMessagePageText(errorText);
         setMessagePageBackState("");
         emit gotoMessagePage();

@@ -61,7 +61,7 @@ Rectangle {
         anchors.leftMargin: 15
         anchors.topMargin: 5
         font.pixelSize: 64
-        text: "Text snippet"
+        text: "Testo"
         color: theme.themeColor
     }
 
@@ -160,7 +160,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.leftMargin: 15
         anchors.bottomMargin: 10
-        label: "Send"
+        label: "Invia"
         visible: guiBehind.textSnippetSending
         buttonEnabled: textEditSnippet.text !== ""
         Connections {

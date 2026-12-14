@@ -65,8 +65,8 @@ Flickable {
             anchors.leftMargin: 15
             anchors.topMargin: 5
             font.pixelSize: 64
-            text: "Settings"
-            color: theme.themeLighterColor
+            text: "Impostazioni"
+            color: theme.themeColor
         }
 
         SText {
@@ -76,7 +76,7 @@ Flickable {
             anchors.leftMargin: 17
             anchors.topMargin: 70
             font.pixelSize: 16
-            text: "Save received file in:"
+            text: "Salva i file ricevuti in:"
             color: theme.textColor
         }
 
@@ -88,19 +88,20 @@ Flickable {
             anchors.leftMargin: 17
             anchors.rightMargin: 17
             anchors.topMargin: 8
-            height: 30
+            height: 32
+            radius: 8
             color: theme.themeColor
             clip: true
 
             Image {
                 anchors.top: parent.top
                 anchors.left: parent.left
-                source: "PanelGradient.png"
+                source: "PanelGradient.png"; visible: false
             }
 
             SText {
-                anchors.leftMargin: 5
-                anchors.rightMargin: 5
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
                 anchors.fill: parent
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
@@ -116,7 +117,7 @@ Flickable {
             anchors.rightMargin: 17
             anchors.top: textPath.bottom
             anchors.topMargin: 10
-            label: "Change folder"
+            label: "Cambia cartella"
             Connections {
                 function onClicked() {
                     guiBehind.changeDestinationFolder()
@@ -132,10 +133,12 @@ Flickable {
             font.pixelSize: 16
             text: "Theme color:"
             color: theme.textColor
+            visible: false
         }
 
         ColorPicker {
             id: picker
+            visible: false
             anchors.top: labelColor.bottom
             anchors.topMargin: 8
             anchors.left: labelColor.left
@@ -150,6 +153,7 @@ Flickable {
 
         Item {
             id: colorBoxes
+            visible: false
             anchors.top: labelColor.bottom
             anchors.topMargin: 8
             anchors.bottom: picker.bottom
@@ -278,10 +282,10 @@ Flickable {
 
         CheckBox {
             id: tmswitch
-            anchors.top: picker.bottom
+            anchors.top: buttonPath.bottom
             anchors.left: labelPath.left
             anchors.topMargin: 25
-            text: "Auto light/dark mode"
+            text: "Tema chiaro/scuro automatico"
             checked: guiBehind.autoMode
 
             Connections {
@@ -304,7 +308,7 @@ Flickable {
             anchors.top: tmswitch.bottom
             anchors.left: labelPath.left
             anchors.topMargin: 15
-            text: "Enable notification"
+            text: "Attiva notifiche"
             checked: guiBehind.showNotification
             canToggle: function() {
                 return guiBehind.canShowNotification(!checked);
@@ -323,7 +327,7 @@ Flickable {
             anchors.top: nswitch.bottom
             anchors.left: labelPath.left
             anchors.topMargin: 15
-            text: "Minimize to system tray on close"
+            text: "Alla chiusura resta nella barra menu"
             checked: guiBehind.closeToTray
 
             Connections {
@@ -339,7 +343,7 @@ Flickable {
             anchors.top: guiBehind.isDesktopApp() ? cswitch.bottom : nswitch.bottom
             anchors.left: labelPath.left
             anchors.topMargin: 15
-            text: "Check for updates"
+            text: "Controlla aggiornamenti"
             checked: guiBehind.autoCheck
 
             Connections {

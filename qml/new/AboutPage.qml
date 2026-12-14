@@ -32,22 +32,17 @@ Flickable {
         anchors.leftMargin: 35
         anchors.rightMargin: 35
 
-        Rectangle {
+        Image {
             id: logo
             anchors.top: parent.top
+            anchors.topMargin: 6
             anchors.left: parent.left
-            anchors.leftMargin: 3
             width: 64
             height: 64
-            color: theme.themeColor
-            Image {
-                source: "TileGradient.png"
-                anchors.fill: parent
-            }
-            Image {
-                source: "DuktoMetroIcon.png"
-                anchors.fill: parent
-            }
+            sourceSize.width: 256
+            sourceSize.height: 256
+            smooth: true
+            source: "InShowSymbol.svg"
         }
 
         SmoothText {
@@ -55,9 +50,9 @@ Flickable {
             anchors.left: parent.left
             anchors.top: logo.bottom
             anchors.topMargin: 10
-            font.pixelSize: 36
+            font.pixelSize: 28
             scale: 1
-            text: "Dukto"
+            text: "Dukto In Show"
             color: theme.textColor
         }
         SText {
@@ -65,9 +60,9 @@ Flickable {
             anchors.leftMargin: 10
             anchors.bottom: name.bottom
             anchors.bottomMargin: 1
-            font.pixelSize: 32
+            font.pixelSize: 18
             text: guiBehind.version()
-            color: theme.textColor
+            color: theme.dimmedTextColor
         }
 
         SmoothText {
@@ -75,9 +70,10 @@ Flickable {
             anchors.left: parent.left
             anchors.top: name.bottom
             anchors.topMargin: 10
-            font.pixelSize: 18
+            font.pixelSize: 16
+            lineHeight: 1.2
             scale: 1
-            text: "Website: <a href=\"https://github.com/xuzhen/dukto/\">Source Code Repository</a>"
+            text: "Versione In Show · <a href=\"https://www.inshow.it\">inshow.it</a><br>Sorgenti: <a href=\"https://github.com/loriszigliani/dukto/\">GitHub</a> (GPL v2)"
             color: theme.textColor
             linkColor: theme.themeColor
             Connections {
@@ -94,7 +90,7 @@ Flickable {
             anchors.topMargin: 10
             font.pixelSize: 18
             scale: 1
-            text: "Created by:"
+            text: "Basato su Dukto, creato da:"
             color: theme.textColor
         }
         SmoothText {

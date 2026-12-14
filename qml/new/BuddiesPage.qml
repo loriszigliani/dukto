@@ -28,7 +28,7 @@ Item {
         anchors.top: parent.top
         color: theme.dimmedTextColor
         wrapMode: Text.WordWrap
-        text: "Refresh Buddies"
+        text: "Aggiorna dispositivi"
         horizontalAlignment: Text.AlignHCenter
         visible: buddiesList.draggingVertically && buddiesList.contentY < -(height + 20)
 

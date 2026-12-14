@@ -18,131 +18,101 @@
 
 import QtQuick 2.14
 
+// In Show header: brand logo + flat tabs with accent underline
 Item {
     id: tabBar
-    height: 65
+    height: 104
     state: "buddies"
 
     signal clicked(string tab)
 
-    Item {
-        anchors.top: parent.top
+    readonly property bool darkBg: theme.bgColor === "#161616"
+
+    function select(tab) {
+        tabBar.state = tab;
+        tabBar.clicked(tab);
+    }
+
+    Image {
+        id: brandLogo
         anchors.left: parent.left
+        anchors.leftMargin: 18
+        anchors.top: parent.top
+        anchors.topMargin: 12
+        height: 40
+        fillMode: Image.PreserveAspectFit
+        sourceSize.height: 160
+        smooth: true
+        source: tabBar.darkBg ? "InShowLogoWhite.svg" : "InShowLogo.svg"
+    }
+
+    SText {
         anchors.right: parent.right
+        anchors.rightMargin: 20
+        anchors.verticalCenter: brandLogo.verticalCenter
+        text: "dukto"
+        font.family: duktofont.name
+        font.pixelSize: 15
+        font.letterSpacing: 1
+        color: theme.dimmedTextColor
+    }
 
-        SmoothText {
-            id: buddyText
-            x: 10
-            font.pixelSize: 84
-            text: "buddies"
-            transformOrigin: Item.TopLeft
-            color: buddyTextMouseArea.containsMouse ? theme.themeLighterColor : theme.inactiveTextColor
-            scale: 0.5
+    Row {
+        id: tabsRow
+        anchors.left: parent.left
+        anchors.leftMargin: 20
+        anchors.bottom: divider.top
+        spacing: 26
 
-            MouseArea {
-                id: buddyTextMouseArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: {
-                    tabBar.state = "buddies";
-                    tabBar.clicked("buddies");
+        Repeater {
+            model: [
+                { key: "buddies", label: "Dispositivi" },
+                { key: "recent", label: "Recenti" },
+                { key: "about", label: "Info" }
+            ]
+            delegate: Item {
+                width: tabLabel.implicitWidth
+                height: 38
+                readonly property bool active: tabBar.state === modelData.key
+
+                SText {
+                    id: tabLabel
+                    anchors.top: parent.top
+                    text: modelData.label
+                    font.family: duktofont.name
+                    font.pixelSize: 19
+                    color: parent.active ? theme.textColor
+                                         : (tabMouse.containsMouse ? theme.themeColor : theme.inactiveTextColor)
+                    Behavior on color { ColorAnimation { duration: 200 } }
                 }
-            }
-        }
 
-        SmoothText {
-            id: recentText
-            x: 182
-            font.pixelSize: 84
-            text: "recent"
-            transformOrigin: Item.TopLeft
-            color: recentTextMouseArea.containsMouse ? theme.themeLighterColor : theme.inactiveTextColor
-            scale: 0.5
-
-            MouseArea {
-                id: recentTextMouseArea
-                anchors.fill: parent;
-                hoverEnabled: true;
-                cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: {
-                    tabBar.state = "recent";
-                    tabBar.clicked("recent");
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    height: 3
+                    radius: 1.5
+                    width: parent.active ? parent.width : 0
+                    color: theme.themeColor
+                    Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 }
-            }
-        }
 
-        SmoothText {
-            id: aboutText
-            x: 320
-            font.pixelSize: 84
-            color: aboutTextMouseArea.containsMouse ? theme.themeLighterColor : theme.inactiveTextColor
-            text: "about"
-            MouseArea {
-                id: aboutTextMouseArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: {
-                    tabBar.state = "about";
-                    tabBar.clicked("about");
+                MouseArea {
+                    id: tabMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: tabBar.select(modelData.key)
                 }
             }
         }
     }
-    states: [
-        State {
-            name: "buddies"
 
-            PropertyChanges {
-                target: buddyText
-                color: theme.themeColor
-            }
-        },
-        State {
-            name: "recent"
-
-            PropertyChanges {
-                target: buddyText
-                x: -55
-            }
-
-            PropertyChanges {
-                target: recentText
-                x: 117
-                color: theme.themeColor
-            }
-
-            PropertyChanges {
-                target: aboutText
-                x: 255
-            }
-        },
-        State {
-            name: "about"
-
-            PropertyChanges {
-                target: buddyText
-                x: -120
-            }
-
-            PropertyChanges {
-                target: recentText
-                x: 52
-            }
-
-            PropertyChanges {
-                target: aboutText
-                x: 190
-                color: theme.themeColor
-            }
-        }
-    ]
-
-    transitions: [
-        Transition {
-            NumberAnimation { properties: "x,y"; easing.type: Easing.OutQuart; duration: 1000 }
-            ColorAnimation  { duration: 300 }
-        }
-    ]
+    Rectangle {
+        id: divider
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 1
+        color: theme.borderColor
+    }
 }

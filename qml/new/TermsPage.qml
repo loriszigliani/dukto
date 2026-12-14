@@ -35,7 +35,7 @@ Rectangle {
         anchors.leftMargin: 15
         anchors.topMargin: 5
         font.pixelSize: 64
-        text: "Disclaimer"
+        text: "Avvertenze"
         color: theme.themeLighterColor
     }
 
@@ -48,7 +48,7 @@ Rectangle {
         anchors.rightMargin: 20
         anchors.topMargin: 45
         font.pixelSize: 16
-        text: "Please read and press 'accept'"
+        text: "Leggi e premi 'Accetto'"
         color: theme.textColor
     }
 
@@ -114,7 +114,7 @@ Rectangle {
         anchors.rightMargin: 10
         anchors.bottomMargin: 10
         buttonEnabled: true
-        label: "Accept"
+        label: "Accetto"
         Connections {
             function onClicked() {
                 termsPage.ok();

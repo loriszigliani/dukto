@@ -13,7 +13,7 @@
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Dukto</string>
+    <string>Dukto In Show</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -27,6 +27,6 @@
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Dukto needs access to the local network to discover other devices and send and receive files.</string>
+    <string>Dukto In Show usa la rete locale per trovare gli altri dispositivi e inviare e ricevere file.</string>
 </dict>
 </plist>

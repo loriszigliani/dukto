@@ -23,12 +23,12 @@ Rectangle {
 
     FontLoader {
         id: duktofont
-        source: "Klill-Light.ttf"
+        source: "FunnelDisplay-SemiBold.ttf"
     }
 
     FontLoader {
         id: duktofontsmall
-        source: "LiberationSans-Regular.ttf"
+        source: "FunnelSans-Regular.ttf"
     }
 
     FontLoader {

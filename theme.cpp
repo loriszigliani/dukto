@@ -20,7 +20,8 @@
 
 #include <QColor>
 
-const QString Theme::DEFAULT_THEME_COLOR = "#248b00";
+// In Show brand accent (viola), see www.inshow.it
+const QString Theme::DEFAULT_THEME_COLOR = "#6c3ae0";
 
 Theme::Theme(QObject *parent) : QObject(parent)
 {
@@ -70,24 +71,25 @@ void Theme::setThemeColor(const QString &color)
 
 void Theme::setDarkMode(bool darkMode) {
     if (darkMode) {
-        mTextColor = "#cccccc";
-        mDimmedTextColor = "#999999";
-        mBgColor = "#333333";
-        mLighterBgColor = "#444444";
-        mDarkerBgColor = "#222222";
-        mBorderColor = "#444444";
-        mDisabledColor = "#666666";
-        mInactiveTextColor = "#555555";
-        mOverlayColor = "#333333";
+        mTextColor = "#f2efed";
+        mDimmedTextColor = "#a8a29e";
+        mBgColor = "#161616";
+        mLighterBgColor = "#222222";
+        mDarkerBgColor = "#0e0e0e";
+        mBorderColor = "#2e2e2e";
+        mDisabledColor = "#4a4a4a";
+        mInactiveTextColor = "#6b6662";
+        mOverlayColor = "#1c1c1c";
     } else {
-        mTextColor = "#555555";
-        mDimmedTextColor = "#888888";
-        mBgColor = "#fcfcfc";
-        mLighterBgColor = "#eeeeee";
-        mDarkerBgColor = "#cccccc";
-        mBorderColor = "#d0d0d0";
-        mDisabledColor = "#cccccc";
-        mInactiveTextColor = "#bbbbbb";
+        // In Show palette: off-white #faf7f6, black #161616
+        mTextColor = "#161616";
+        mDimmedTextColor = "#6b6662";
+        mBgColor = "#faf7f6";
+        mLighterBgColor = "#ffffff";
+        mDarkerBgColor = "#ebe5e2";
+        mBorderColor = "#e6e0dc";
+        mDisabledColor = "#d6cfcb";
+        mInactiveTextColor = "#a8a29e";
         mOverlayColor = "#ffffff";
     }
     mDarkMode = darkMode;

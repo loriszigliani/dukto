@@ -47,7 +47,7 @@ Flickable {
         anchors.leftMargin: 40
         font.pixelSize: 17
         color: theme.textColor
-        text: "Sorry, no data has been\nreceived yet..."
+        text: "Non hai ancora\nricevuto nulla..."
         visible: (recentList.count === 0)
     }
 
@@ -87,7 +87,7 @@ Flickable {
                          anchors.top: parent.top
                          anchors.bottom: parent.bottom
                          width: 5
-                         color: theme.themeLighterColor
+                         color: theme.themeColor
                      }
                  }
 
@@ -126,7 +126,7 @@ Flickable {
                      font.pixelSize: 12
                      elide: Text.ElideRight
                      color: theme.dimmedTextColor
-                     text: "from " + sender + ", " + dateTime
+                     text: "da " + sender + ", " + dateTime
                  }
              }
          }

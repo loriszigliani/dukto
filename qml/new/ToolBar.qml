@@ -21,14 +21,14 @@ import QtQuick 2.14
 Item {
     id: toolBar
     height: 53
-    state: "WithoutLabels"
+    state: "WithLabels"
 
     signal clicked(string command)
 
     Behavior on height { NumberAnimation { duration: 200; easing.type: "OutCubic" } }
 
     Image {
-        source: "BottomShadow.png"
+        source: "BottomShadow.png"; visible: false
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -48,7 +48,7 @@ Item {
         Image {
             anchors.top: parent.top
             anchors.left: parent.left
-            source: "PanelGradient.png"
+            source: "PanelGradient.png"; visible: false
         }
 
         Image {
@@ -72,7 +72,7 @@ Item {
             anchors.top: openFolderIcon.bottom
             anchors.topMargin: 3
             anchors.horizontalCenter: openFolderIcon.horizontalCenter
-            text: "Received"
+            text: "Ricevuti"
             font.pixelSize: 12
             horizontalAlignment: Text.AlignHCenter
             height: toolBar.state === "WithLabels" ? 12 : 0
@@ -103,7 +103,7 @@ Item {
             anchors.top: showIpIcon.bottom
             anchors.topMargin: 3
             anchors.horizontalCenter: showIpIcon.horizontalCenter
-            text: "Addresses"
+            text: "Indirizzi"
             font.pixelSize: 12
             horizontalAlignment: Text.AlignHCenter
             height: toolBar.state === "WithLabels" ? 12 : 0
@@ -131,7 +131,7 @@ Item {
             anchors.top: configIcon.bottom
             anchors.topMargin: 3
             anchors.horizontalCenter: configIcon.horizontalCenter
-            text: "Settings"
+            text: "Impostazioni"
             font.pixelSize: 12
             horizontalAlignment: Text.AlignHCenter
             height: toolBar.state === "WithLabels" ? 12 : 0
