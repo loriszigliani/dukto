@@ -30,6 +30,7 @@
         <file>ProfilePage.qml</file>
         <file>ModeSwitch.qml</file>
         <file>Icon.qml</file>
+        <file>BackButton.qml</file>
         <file>Icons.js</file>
     </qresource>
 </RCC>

@@ -33,13 +33,12 @@ Rectangle {
         anchors.fill: parent
     }
 
-    Image {
+    BackButton {
         id: backIcon
-        source: "BackIconDark.png"
         anchors.top: parent.top
         anchors.left: parent.left
-        anchors.topMargin: 5
-        anchors.leftMargin: 5
+        anchors.topMargin: 14
+        anchors.leftMargin: 12
 
         MouseArea {
             anchors.fill: parent

@@ -43,13 +43,12 @@ Flickable {
             anchors.fill: parent
         }
 
-        Image {
+        BackButton {
             id: backIcon
-            source: "BackIconDark.png"
             anchors.top: parent.top
             anchors.left: parent.left
-            anchors.topMargin: 5
-            anchors.leftMargin: 5
+            anchors.topMargin: 14
+            anchors.leftMargin: 12
 
             MouseArea {
                 anchors.fill: parent
@@ -181,6 +180,7 @@ Flickable {
             anchors.right: localBuddy.right
             buttonEnabled: guiBehind.currentTransferBuddy !== ""
             label: "Invia testo"
+            icon: "message"
             Connections {
                 function onClicked() {
                     sendPage.showTextPage();
@@ -195,6 +195,7 @@ Flickable {
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
             label: "Invia testo dagli appunti"
+            icon: "clipboard-text"
             buttonEnabled: guiBehind.clipboardTextAvailable && (guiBehind.currentTransferBuddy !== "")
             Connections {
                 function onClicked() {
@@ -211,6 +212,7 @@ Flickable {
             anchors.right: localBuddy.right
             buttonEnabled: guiBehind.currentTransferBuddy !== ""
             label: "Invia file"
+            icon: "file"
             Connections {
                 function onClicked() {
                     guiBehind.sendSomeFiles()
@@ -226,6 +228,7 @@ Flickable {
             anchors.right: localBuddy.right
             buttonEnabled: guiBehind.currentTransferBuddy !== ""
             label: "Invia una cartella"
+            icon: "folder-up"
             Connections {
                 function onClicked() {
                     guiBehind.sendFolder()
@@ -242,6 +245,7 @@ Flickable {
             anchors.right: localBuddy.right
             buttonEnabled: guiBehind.currentTransferBuddy !== ""
             label: "Invia uno screenshot"
+            icon: "screenshot"
             Connections {
                 function onClicked() {
                     guiBehind.sendScreen()

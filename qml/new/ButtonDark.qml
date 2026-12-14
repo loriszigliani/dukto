@@ -30,7 +30,18 @@ Rectangle {
 
     property bool buttonEnabled: true
     property alias label: textLabel.text
+    property string icon: ""
     signal clicked()
+
+    Icon {
+        visible: button.icon !== ""
+        anchors.left: parent.left
+        anchors.leftMargin: 14
+        anchors.verticalCenter: parent.verticalCenter
+        name: button.icon
+        size: 18
+        color: buttonEnabled ? theme.themeColor : theme.disabledColor
+    }
 
     SText {
         id: textLabel

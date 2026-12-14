@@ -102,28 +102,22 @@ Item {
         anchors.leftMargin: 14
         height: 40
 
-        Icon {
+        BackButton {
             id: backArrow
             anchors.left: parent.left
+            anchors.leftMargin: -6
             anchors.verticalCenter: parent.verticalCenter
-            name: "arrow-left"
-            size: 20
-            width: tabBar.state === "buddies" ? 0 : 26
             visible: tabBar.state !== "buddies"
-            color: backMouse.containsMouse ? theme.themeColor : theme.textColor
+            width: visible ? 36 : 0
             MouseArea {
-                id: backMouse
                 anchors.fill: parent
-                anchors.margins: -6
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
                 onClicked: tabBar.select("buddies")
             }
         }
 
         SText {
             anchors.left: backArrow.right
-            anchors.leftMargin: tabBar.state === "buddies" ? 6 : 4
+            anchors.leftMargin: tabBar.state === "buddies" ? 6 : 6
             anchors.verticalCenter: parent.verticalCenter
             text: tabBar.state === "recent" ? "Recenti" : (tabBar.state === "about" ? "Info" : "Dispositivi")
             font.family: duktofont.name
