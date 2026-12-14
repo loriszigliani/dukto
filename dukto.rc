@@ -3,7 +3,7 @@ IDI_ICON1               ICON    DISCARDABLE     "dukto.ico"
 #include <windows.h>
 #include "version.h"
 
-#define SOFTWARE_NAME               "Dukto"
+#define SOFTWARE_NAME               "Dukto In Show"
 
 #define VER_FILEVERSION             VERSION_MAJOR,VERSION_MINOR,VERSION_PATCH,0
 #define VER_FILEVERSION_STR         VERSION_TEXT ".0"
