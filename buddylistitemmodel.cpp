@@ -42,12 +42,13 @@ BuddyListItemModel::BuddyListItemModel() :
     setItemRoleNames(roleNames);
 }
 
-// LAN IPv4 of this machine, shown on the "me" card. Skips loopback, link-local,
-// VPN/point-to-point and virtual adapters. Preference: the address on the same
-// subnet as a known peer, then wired Ethernet, then Wi-Fi, then anything else.
-static QString primaryIPv4(const QList<QString> &peerIps = QList<QString>())
+// LAN IPv4 addresses of this machine, shown on the "me" card. The app listens
+// and announces itself on all of them; order: address on a known peer's
+// subnet first, then wired Ethernet, Wi-Fi, anything else. Skips loopback,
+// link-local, VPN/point-to-point and virtual adapters.
+static QStringList lanIPv4List(const QList<QString> &peerIps = QList<QString>())
 {
-    QString ethernet, wifi, other;
+    QStringList peerNet, ethernet, wifi, other;
     const QList<QNetworkInterface> ifaces = QNetworkInterface::allInterfaces();
     for (const QNetworkInterface &iface : ifaces) {
         const auto flags = iface.flags();
@@ -64,28 +65,33 @@ static QString primaryIPv4(const QList<QString> &peerIps = QList<QString>())
             const QHostAddress ip = e.ip();
             if (ip.protocol() != QAbstractSocket::IPv4Protocol || ip.isLoopback() || ip.isLinkLocal())
                 continue;
+            bool onPeerNet = false;
             for (const QString &peer : peerIps) {
                 QHostAddress peerAddr(peer);
-                if (!peerAddr.isNull() && peerAddr.isInSubnet(ip, e.prefixLength()))
-                    return ip.toString();
+                if (!peerAddr.isNull() && peerAddr.isInSubnet(ip, e.prefixLength())) {
+                    onPeerNet = true;
+                    break;
+                }
             }
-            if (iface.type() == QNetworkInterface::Ethernet && ethernet.isEmpty())
-                ethernet = ip.toString();
-            else if (iface.type() == QNetworkInterface::Wifi && wifi.isEmpty())
-                wifi = ip.toString();
-            else if (other.isEmpty())
-                other = ip.toString();
+            if (onPeerNet)
+                peerNet << ip.toString();
+            else if (iface.type() == QNetworkInterface::Ethernet)
+                ethernet << ip.toString();
+            else if (iface.type() == QNetworkInterface::Wifi)
+                wifi << ip.toString();
+            else
+                other << ip.toString();
         }
     }
-    if (!ethernet.isEmpty()) return ethernet;
-    if (!wifi.isEmpty()) return wifi;
-    return other;
+    QStringList all = peerNet + ethernet + wifi + other;
+    all.removeDuplicates();
+    return all;
 }
 
 static QString meSubtitle(const QList<QString> &peerIps = QList<QString>())
 {
-    const QString ip = primaryIPv4(peerIps);
-    return ip.isEmpty() ? Platform::getHostname() : Platform::getHostname() + " · " + ip;
+    const QStringList ips = lanIPv4List(peerIps);
+    return ips.isEmpty() ? Platform::getHostname() : Platform::getHostname() + " · " + ips.join(" · ");
 }
 
 void BuddyListItemModel::addMeElement()

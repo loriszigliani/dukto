@@ -23,7 +23,8 @@ import QtQuick 2.14
 Item {
     id: card
     width: parent == null ? 0 : parent.width
-    height: 76
+    // grows when the subtitle wraps (e.g. own card with several IPs)
+    height: Math.max(76, buddyUsernameText.height + 4 + buddySystemText.height + 28)
 
     property string buddyIp
     property alias buddyGeneric: genericHolder.genericSource
@@ -133,10 +134,10 @@ Item {
             id: buddyUsernameText
             anchors.left: avatar.right
             anchors.leftMargin: 14
-            anchors.right: chevron.left
-            anchors.rightMargin: 8
-            anchors.bottom: parent.verticalCenter
-            anchors.bottomMargin: 1
+            anchors.right: card.isMe || card.isStatic ? parent.right : chevron.left
+            anchors.rightMargin: card.isMe || card.isStatic ? 14 : 8
+            anchors.top: parent.top
+            anchors.topMargin: Math.max(0, (parent.height - height - 4 - buddySystemText.height) / 2)
             font.pixelSize: 17
             font.family: duktofont.name
             elide: Text.ElideRight
@@ -147,17 +148,19 @@ Item {
             visible: !card.dropHover
             anchors.left: buddyUsernameText.left
             anchors.right: buddyUsernameText.right
-            anchors.top: parent.verticalCenter
+            anchors.top: buddyUsernameText.bottom
             anchors.topMargin: 4
             font.pixelSize: 13
-            elide: Text.ElideMiddle
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
             color: theme.dimmedTextColor
         }
         SText {
             visible: card.dropHover
             anchors.left: buddyUsernameText.left
-            anchors.top: parent.verticalCenter
-            anchors.topMargin: 3
+            anchors.top: buddyUsernameText.bottom
+            anchors.topMargin: 4
             text: "Rilascia per inviare"
             font.pixelSize: 13
             color: theme.themeColor
