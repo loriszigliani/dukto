@@ -202,6 +202,9 @@ void GuiBehind::peerListRemoved(const Peer &peer) {
 
 void GuiBehind::showRandomBack()
 {
+    // Network may have changed (Wi-Fi, DHCP): keep the IP on the "me" card current
+    mBuddiesList.refreshMeSubtitle();
+
 #if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
     // Look for a random element
     int i = QRandomGenerator::global()->bounded(mBuddiesList.rowCount());
@@ -686,8 +689,9 @@ bool GuiBehind::canAcceptDrop()
     else if ((state == "message") && (messagePageBackState() == "send"))
         return true;
 
-    // Or there could be just one buddy in the list
-    else if (mBuddiesList.rowCount() == 3)
+    // Or there could be just one buddy in the list (main list only: not during
+    // a transfer or while another page is open)
+    else if (state.isEmpty() && mBuddiesList.rowCount() == 3)
         return true;
 
     return false;
@@ -1226,6 +1230,7 @@ void GuiBehind::reinitialize(const QString &action) {
 
 void GuiBehind::refreshNeighbors() {
     mBuddiesList.clearBuddies();
+    mBuddiesList.refreshMeSubtitle();
     discoveryNeighbors();
 }
 

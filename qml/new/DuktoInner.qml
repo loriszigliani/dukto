@@ -47,6 +47,7 @@ Rectangle {
 
     BuddiesPage {
         id: buddiesPage
+        enabled: parent.state === "buddies"
         anchors.top: tabBar.bottom
         anchors.topMargin: 8
         anchors.bottom: parent.bottom
@@ -57,6 +58,7 @@ Rectangle {
 
     RecentPage {
         id: recentPage
+        enabled: parent.state === "recent"
         anchors.top: tabBar.bottom
         anchors.topMargin: 8
         anchors.bottom: parent.bottom
@@ -67,6 +69,7 @@ Rectangle {
 
     AboutPage {
         id: aboutPage
+        enabled: parent.state === "about"
         anchors.top: tabBar.bottom
         anchors.topMargin: 8
         anchors.bottom: parent.bottom

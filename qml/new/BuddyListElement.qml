@@ -35,8 +35,10 @@ Item {
     property bool buddyShowBack: false
 
     readonly property bool isMe: buddyIp === ""
-    readonly property bool isIpEntry: buddyIp === "IP"
-    readonly property bool dropTarget: !isMe && !isIpEntry
+    readonly property bool isIpEntry: buddyIp === "IP" || (isStatic && buddyPlatform === "IP")
+    // "-": read-only copy shown at the top of the send page
+    readonly property bool isStatic: buddyIp === "-"
+    readonly property bool dropTarget: !isMe && !isIpEntry && !isStatic
     property bool dropHover: false
 
     readonly property string platformLower: buddyPlatform.toLowerCase()
@@ -49,7 +51,7 @@ Item {
         : platformLower === "linux" ? "brand-ubuntu" : ""
 
     readonly property color cardColor: dropHover ? theme.lighterBgColor
-        : (cardMouse.containsMouse && !isMe ? theme.lighterBgColor : (isMe ? "transparent" : theme.bgColor))
+        : (cardMouse.containsMouse && !isMe && !isStatic ? theme.lighterBgColor : (isMe ? "transparent" : theme.bgColor))
 
     Rectangle {
         id: bg
@@ -103,7 +105,7 @@ Item {
                 radius: 16
                 color: "transparent"
                 border.width: 4
-                border.color: bg.color === "#00000000" ? theme.bgColor : bg.color
+                border.color: card.isMe ? theme.bgColor : bg.color
             }
 
             // OS badge
@@ -166,7 +168,7 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            name: card.isMe ? "" : "chevron-right"
+            name: card.isMe || card.isStatic ? "" : "chevron-right"
             size: 16
             color: theme.dimmedTextColor
         }
@@ -174,11 +176,11 @@ Item {
 
     DropArea {
         anchors.fill: bg
-        enabled: card.dropTarget
+        enabled: !card.isStatic
         onEntered: function(drag) {
             if (guiBehind.overlayState === "" && drag.hasUrls) {
                 drag.accept(Qt.CopyAction);
-                card.dropHover = true;
+                card.dropHover = card.dropTarget;
             } else {
                 drag.accepted = false;
             }
@@ -186,10 +188,13 @@ Item {
         onExited: card.dropHover = false
         onDropped: function(drop) {
             card.dropHover = false;
-            if (guiBehind.overlayState === "" && drop.hasUrls) {
-                drop.accept(Qt.CopyAction);
+            if (guiBehind.overlayState !== "" || !drop.hasUrls)
+                return;
+            drop.accept(Qt.CopyAction);
+            if (card.dropTarget)
                 guiBehind.sendFilesTo(card.buddyIp, drop.urls);
-            }
+            else
+                dropHint.show();   // own card / "Connessione IP": not a destination
         }
     }
 
@@ -197,6 +202,7 @@ Item {
         id: cardMouse
         anchors.fill: bg
         hoverEnabled: true
+        enabled: !card.isStatic
         cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: {
             if (!card.isMe)

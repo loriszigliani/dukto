@@ -84,6 +84,7 @@ Flickable {
             buddyOsLogo:destinationBuddy.osLogo
             buddyUsername: destinationBuddy.username
             buddySystem: destinationBuddy.system
+            buddyPlatform: destinationBuddy.platform
             buddyIp: "-"
         }
 
@@ -99,8 +100,9 @@ Flickable {
             buddyGeneric: "UnknownLogo.png"
             buddyAvatar: ""
             buddyOsLogo: ""
-            buddyUsername: "Destination:"
+            buddyUsername: "Destinazione:"
             buddySystem: ""
+            buddyPlatform: "IP"
             buddyIp: "-"
         }
 

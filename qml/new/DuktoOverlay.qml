@@ -46,6 +46,7 @@ Rectangle {
 
     IpPage {
         id: ipPage
+        enabled: parent.state === "ip"   // hidden (opacity 0) pages must not catch clicks/drops
         anchors.top: parent.top
         anchors.topMargin: 10
         anchors.bottom: parent.bottom
@@ -61,6 +62,7 @@ Rectangle {
 
     ProgressPage {
         id: progressPage
+        enabled: parent.state === "progress"   // hidden (opacity 0) pages must not catch clicks/drops
         anchors.top: parent.top
         anchors.topMargin: 10
         anchors.bottom: parent.bottom
@@ -71,6 +73,7 @@ Rectangle {
 
     ShowTextPage {
         id: showTextPage
+        enabled: parent.state === "showtext"   // hidden (opacity 0) pages must not catch clicks/drops
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: parent.width
@@ -89,6 +92,7 @@ Rectangle {
 
     SettingsPage {
         id: settingsPage
+        enabled: parent.state === "settings"   // hidden (opacity 0) pages must not catch clicks/drops
         width: parent.width
         height: parent.height
         x: -parent.width
@@ -110,6 +114,7 @@ Rectangle {
 
     SendPage {
         id: sendPage
+        enabled: parent.state === "send"   // hidden (opacity 0) pages must not catch clicks/drops
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: parent.width
@@ -129,6 +134,7 @@ Rectangle {
 
     MessagePage {
         id: messagePage
+        enabled: parent.state === "message"   // hidden (opacity 0) pages must not catch clicks/drops
         anchors.top: parent.top
         anchors.topMargin: 10
         anchors.bottom: parent.bottom
@@ -144,6 +150,7 @@ Rectangle {
 
     TermsPage {
         id: termsPage
+        enabled: parent.state === "termspage"   // hidden (opacity 0) pages must not catch clicks/drops
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: parent.width
@@ -158,6 +165,7 @@ Rectangle {
 
     InitErrPage {
         id: initErrPage
+        enabled: parent.state === "initerr"   // hidden (opacity 0) pages must not catch clicks/drops
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: parent.width
@@ -172,6 +180,7 @@ Rectangle {
 
     ProfilePage {
         id: profilePage
+        enabled: parent.state === "profile"   // hidden (opacity 0) pages must not catch clicks/drops
         anchors.top: parent.top
         anchors.topMargin: 10
         anchors.bottom: parent.bottom

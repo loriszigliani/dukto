@@ -27,9 +27,14 @@ SystemTray::SystemTray(DuktoWindow *window, QObject* parent) :
     QSystemTrayIcon(parent),
     window(window)
 {
-    QIcon icon(":/dukto.png");
 #if defined(Q_OS_MAC) && QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
+    // Menu bar: monochrome template glyph (circle, square, arrows); macOS tints it
+    QIcon icon;
+    icon.addFile(":/trayicon.png");
+    icon.addFile(":/trayicon@2x.png");
     icon.setIsMask(true);
+#else
+    QIcon icon(":/dukto.png");
 #endif
     setIcon(icon);
 #ifndef Q_OS_MAC

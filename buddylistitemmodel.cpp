@@ -42,30 +42,48 @@ BuddyListItemModel::BuddyListItemModel() :
     setItemRoleNames(roleNames);
 }
 
-// First non-loopback IPv4 address of this machine, shown on the "me" card
+// LAN IPv4 of this machine, shown on the "me" card. Skips loopback, link-local,
+// VPN/point-to-point and virtual adapters; prefers Ethernet/Wi-Fi.
 static QString primaryIPv4()
 {
+    QString fallback;
     const QList<QNetworkInterface> ifaces = QNetworkInterface::allInterfaces();
     for (const QNetworkInterface &iface : ifaces) {
         const auto flags = iface.flags();
-        if (!(flags & QNetworkInterface::IsUp) || !(flags & QNetworkInterface::IsRunning) || (flags & QNetworkInterface::IsLoopBack))
+        if (!(flags & QNetworkInterface::IsUp) || !(flags & QNetworkInterface::IsRunning)
+                || (flags & QNetworkInterface::IsLoopBack) || (flags & QNetworkInterface::IsPointToPoint))
+            continue;
+        if (iface.type() == QNetworkInterface::Virtual)
+            continue;
+        const QString name = iface.humanReadableName().toLower();
+        if (name.contains("virtual") || name.contains("vethernet") || name.contains("vmware") || name.contains("vbox"))
             continue;
         const QList<QNetworkAddressEntry> entries = iface.addressEntries();
         for (const QNetworkAddressEntry &e : entries) {
-            if (e.ip().protocol() == QAbstractSocket::IPv4Protocol && !e.ip().isLoopback())
-                return e.ip().toString();
+            const QHostAddress ip = e.ip();
+            if (ip.protocol() != QAbstractSocket::IPv4Protocol || ip.isLoopback() || ip.isLinkLocal())
+                continue;
+            if (iface.type() == QNetworkInterface::Ethernet || iface.type() == QNetworkInterface::Wifi)
+                return ip.toString();
+            if (fallback.isEmpty())
+                fallback = ip.toString();
         }
     }
-    return QString();
+    return fallback;
+}
+
+static QString meSubtitle()
+{
+    const QString ip = primaryIPv4();
+    return ip.isEmpty() ? Platform::getHostname() : Platform::getHostname() + " · " + ip;
 }
 
 void BuddyListItemModel::addMeElement()
 {
-    const QString ip = primaryIPv4();
     addBuddy("",
              0,
              Platform::getUsername() + " (tu)",
-             ip.isEmpty() ? Platform::getHostname() : Platform::getHostname() + " · " + ip,
+             meSubtitle(),
              Platform::getPlatformName(),
              QUrl::fromLocalFile(Platform::getAvatarPath()));
 }
@@ -218,6 +236,15 @@ QString BuddyListItemModel::fistBuddyIp()
     return this->index(2, 0).data(BuddyListItemModel::Ip).toString();
 }
 
+void BuddyListItemModel::refreshMeSubtitle()
+{
+    if (mMeItem == nullptr)
+        return;
+    const QString subtitle = meSubtitle();
+    if (mMeItem->data(BuddyListItemModel::System).toString() != subtitle)
+        mMeItem->setData(subtitle, BuddyListItemModel::System);
+}
+
 void BuddyListItemModel::updateMeElement()
 {
     if (mMeItem == nullptr) {
@@ -234,6 +261,7 @@ void BuddyListItemModel::updateMeElement()
         mMeItem->setData(url, BuddyListItemModel::Avatar);
     }
     mMeItem->setData(Platform::getUsername() + " (tu)", BuddyListItemModel::Username);
+    mMeItem->setData(meSubtitle(), BuddyListItemModel::System);
 }
 
 QString BuddyListItemModel::getMeGenericAvatar() {
