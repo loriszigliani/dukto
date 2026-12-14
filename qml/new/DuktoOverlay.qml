@@ -24,6 +24,8 @@ Rectangle {
 
     onStateChanged: guiBehind.overlayState = state
 
+    signal aboutRequested()
+
     function refreshSettingsColor() {
         settingsPage.refreshColor();
     }
@@ -93,6 +95,14 @@ Rectangle {
         Connections {
             function onBack() {
                 state = ""
+            }
+            function onShowIp() {
+                guiBehind.refreshIpList();
+                state = "ip"
+            }
+            function onShowAbout() {
+                state = "";
+                aboutRequested();
             }
         }
     }

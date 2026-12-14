@@ -29,5 +29,7 @@
         <file>UpdatesBox.qml</file>
         <file>ProfilePage.qml</file>
         <file>ModeSwitch.qml</file>
+        <file>Icon.qml</file>
+        <file>Icons.js</file>
     </qresource>
 </RCC>

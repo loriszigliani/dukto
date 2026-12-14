@@ -32,6 +32,11 @@ Rectangle {
     }
 
     FontLoader {
+        id: iconfont
+        source: "tabler-icons.ttf"
+    }
+
+    FontLoader {
         id: duktofonthappy
         source: "KGLikeASkyscraper.ttf"
     }
@@ -130,6 +135,7 @@ Rectangle {
         DuktoOverlay {
             id: duktoOverlay
             anchors.fill: duktoInner
+            onAboutRequested: duktoInner.gotoPage("about")
         }
     }
 

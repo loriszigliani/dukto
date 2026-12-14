@@ -18,13 +18,14 @@
 
 import QtQuick 2.14
 
-// In Show header: brand logo + flat tabs with accent underline
+// In Show header: logo + action icons; section title below (with back arrow off the main list)
 Item {
     id: tabBar
-    height: 104
+    height: 100
     state: "buddies"
 
     signal clicked(string tab)
+    signal settingsClicked()
 
     readonly property bool darkBg: theme.bgColor === "#161616"
 
@@ -38,72 +39,96 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: 18
         anchors.top: parent.top
-        anchors.topMargin: 12
-        height: 40
+        anchors.topMargin: 14
+        height: 34
         fillMode: Image.PreserveAspectFit
-        sourceSize.height: 160
+        sourceSize.height: 136
         smooth: true
         source: tabBar.darkBg ? "InShowLogoWhite.svg" : "InShowLogo.svg"
     }
 
-    SText {
-        anchors.right: parent.right
-        anchors.rightMargin: 20
-        anchors.verticalCenter: brandLogo.verticalCenter
-        text: "dukto"
-        font.family: duktofont.name
-        font.pixelSize: 15
-        font.letterSpacing: 1
-        color: theme.dimmedTextColor
-    }
-
     Row {
-        id: tabsRow
-        anchors.left: parent.left
-        anchors.leftMargin: 20
-        anchors.bottom: divider.top
-        spacing: 26
+        anchors.right: parent.right
+        anchors.rightMargin: 10
+        anchors.verticalCenter: brandLogo.verticalCenter
+        spacing: 2
 
         Repeater {
             model: [
-                { key: "buddies", label: "Dispositivi" },
-                { key: "recent", label: "Recenti" },
-                { key: "about", label: "Info" }
+                { key: "received", icon: "inbox", tip: "Ricevuti" },
+                { key: "recent", icon: "history", tip: "Recenti" },
+                { key: "settings", icon: "settings", tip: "Impostazioni" }
             ]
-            delegate: Item {
-                width: tabLabel.implicitWidth
-                height: 38
+            delegate: Rectangle {
+                width: 36
+                height: 36
+                radius: 10
                 readonly property bool active: tabBar.state === modelData.key
+                color: active ? theme.lighterBgColor
+                              : (iconMouse.containsMouse ? theme.darkerBgColor : "transparent")
+                border.color: active ? theme.borderColor : "transparent"
+                visible: modelData.key !== "received" || guiBehind.isDesktopApp()
 
-                SText {
-                    id: tabLabel
-                    anchors.top: parent.top
-                    text: modelData.label
-                    font.family: duktofont.name
-                    font.pixelSize: 19
-                    color: parent.active ? theme.textColor
-                                         : (tabMouse.containsMouse ? theme.themeColor : theme.inactiveTextColor)
-                    Behavior on color { ColorAnimation { duration: 200 } }
-                }
-
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    anchors.left: parent.left
-                    height: 3
-                    radius: 1.5
-                    width: parent.active ? parent.width : 0
-                    color: theme.themeColor
-                    Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                Icon {
+                    anchors.centerIn: parent
+                    name: modelData.icon
+                    size: 21
+                    color: parent.active ? theme.themeColor : theme.textColor
                 }
 
                 MouseArea {
-                    id: tabMouse
+                    id: iconMouse
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: tabBar.select(modelData.key)
+                    onClicked: {
+                        if (modelData.key === "received")
+                            guiBehind.openDestinationFolder();
+                        else if (modelData.key === "settings")
+                            tabBar.settingsClicked();
+                        else
+                            tabBar.select(tabBar.state === modelData.key ? "buddies" : modelData.key);
+                    }
                 }
             }
+        }
+    }
+
+    Item {
+        id: titleRow
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: divider.top
+        anchors.leftMargin: 14
+        height: 40
+
+        Icon {
+            id: backArrow
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            name: "arrow-left"
+            size: 20
+            width: tabBar.state === "buddies" ? 0 : 26
+            visible: tabBar.state !== "buddies"
+            color: backMouse.containsMouse ? theme.themeColor : theme.textColor
+            MouseArea {
+                id: backMouse
+                anchors.fill: parent
+                anchors.margins: -6
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: tabBar.select("buddies")
+            }
+        }
+
+        SText {
+            anchors.left: backArrow.right
+            anchors.leftMargin: tabBar.state === "buddies" ? 6 : 4
+            anchors.verticalCenter: parent.verticalCenter
+            text: tabBar.state === "recent" ? "Recenti" : (tabBar.state === "about" ? "Info" : "Dispositivi")
+            font.family: duktofont.name
+            font.pixelSize: 20
+            color: theme.textColor
         }
     }
 

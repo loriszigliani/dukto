@@ -39,18 +39,8 @@ Rectangle {
             function onClicked(tab) {
                 state = tab
             }
-        }
-    }
-
-    ToolBar {
-        id: toolBar
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        Connections {
-            function onClicked(command) {
-                if (command === "ip") showIpList();
-                if (command === "settings") showSettings();
+            function onSettingsClicked() {
+                showSettings()
             }
         }
     }
@@ -58,8 +48,8 @@ Rectangle {
     BuddiesPage {
         id: buddiesPage
         anchors.top: tabBar.bottom
-        anchors.topMargin: 10
-        anchors.bottom: toolBar.top
+        anchors.topMargin: 8
+        anchors.bottom: parent.bottom
         width: parent.width
         x: 200
         opacity: 0
@@ -68,8 +58,8 @@ Rectangle {
     RecentPage {
         id: recentPage
         anchors.top: tabBar.bottom
-        anchors.topMargin: 10
-        anchors.bottom: toolBar.top
+        anchors.topMargin: 8
+        anchors.bottom: parent.bottom
         width: parent.width
         x: parent.width
         opacity: 0
@@ -78,8 +68,8 @@ Rectangle {
     AboutPage {
         id: aboutPage
         anchors.top: tabBar.bottom
-        anchors.topMargin: 10
-        anchors.bottom: toolBar.top
+        anchors.topMargin: 8
+        anchors.bottom: parent.bottom
         width: parent.width
         x: parent.width
         opacity: 0

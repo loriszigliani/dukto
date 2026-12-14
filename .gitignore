@@ -4,3 +4,4 @@ build/
 .qtcreator/
 .DS_Store
 dist/
+.superpowers/

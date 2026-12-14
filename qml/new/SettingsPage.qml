@@ -19,7 +19,8 @@
 import QtQuick 2.14
 
 Flickable {
-    property var lastItem: guiBehind.hasUpdater() ? uswitch : (guiBehind.isDesktopApp() ? cswitch : nswitch)
+    property var lastItem: linksBox
+    property var lastSwitch: guiBehind.hasUpdater() ? uswitch : (guiBehind.isDesktopApp() ? cswitch : nswitch)
 
     id: settingsPage
     interactive: (lastItem.y + lastItem.height + 20) > height
@@ -28,6 +29,8 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
 
     signal back()
+    signal showIp()
+    signal showAbout()
 
     function refreshColor() {
         picker.setColor(theme.themeColor);
@@ -349,6 +352,62 @@ Flickable {
             Connections {
                 function onClicked(checked) {
                     guiBehind.autoCheck = checked
+                }
+            }
+        }
+        Column {
+            id: linksBox
+            anchors.top: settingsPage.lastSwitch.bottom
+            anchors.topMargin: 28
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 17
+            anchors.rightMargin: 17
+            spacing: 8
+
+            Repeater {
+                model: [
+                    { key: "ip", icon: "network", label: "I tuoi indirizzi IP" },
+                    { key: "about", icon: "info-circle", label: "Info su Dukto In Show" }
+                ]
+                delegate: Rectangle {
+                    width: linksBox.width
+                    height: 46
+                    radius: 12
+                    color: rowMouse.containsMouse ? theme.lighterBgColor : "transparent"
+                    border.color: theme.borderColor
+
+                    Icon {
+                        id: rowIcon
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: modelData.icon
+                        color: theme.themeColor
+                    }
+                    SText {
+                        anchors.left: rowIcon.right
+                        anchors.leftMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.label
+                        font.pixelSize: 15
+                        color: theme.textColor
+                    }
+                    Icon {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "chevron-right"
+                        size: 16
+                        color: theme.dimmedTextColor
+                    }
+                    MouseArea {
+                        id: rowMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: modelData.key === "ip" ? settingsPage.showIp() : settingsPage.showAbout()
+                    }
                 }
             }
         }
