@@ -125,11 +125,15 @@ Rectangle {
             color: theme.bgColor
         }
 
-        // Content column: follows the window, capped so it stays readable when maximized
+        // Wide window: two columns over the full width. Narrow: one column,
+        // capped so it stays readable.
+        readonly property int availWidth: width - duktoLeftPad.width - duktoRightPad.width
+        readonly property bool wide: availWidth >= 640
         DuktoInner {
             id: duktoInner
-            x: duktoLeftPad.width + Math.max(0, (parent.width - duktoLeftPad.width - duktoRightPad.width - width) / 2)
-            width: Math.min(parent.width - duktoLeftPad.width - duktoRightPad.width, 680)
+            wide: parent.wide
+            x: duktoLeftPad.width + Math.max(0, (parent.availWidth - width) / 2)
+            width: parent.wide ? parent.availWidth : Math.min(parent.availWidth, 680)
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             Connections {
@@ -149,9 +153,14 @@ Rectangle {
             anchors.bottomMargin: 100
         }
 
+        // Pages opened from the list (send, text, settings, progress...): over the
+        // right column in the wide layout, over everything in the narrow one.
         DuktoOverlay {
             id: duktoOverlay
-            anchors.fill: duktoInner
+            x: duktoInner.x + (duktoInner.wide ? duktoInner.leftWidth + 1 : 0)
+            y: duktoInner.y + (duktoInner.wide ? duktoInner.topHeight : 0)
+            width: duktoInner.wide ? duktoInner.width - duktoInner.leftWidth - 1 : duktoInner.width
+            height: duktoInner.height - (duktoInner.wide ? duktoInner.topHeight : 0)
             onAboutRequested: duktoInner.gotoPage("about")
         }
     }

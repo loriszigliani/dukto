@@ -80,6 +80,7 @@ public:
     void sendDroppedFiles(QStringList *files);
     // Drag & drop from QML: urls are file:// URLs from a DropArea
     Q_INVOKABLE void sendDroppedUrls(const QVariantList &urls);
+    Q_INVOKABLE bool canSendToDevice();
     Q_INVOKABLE void sendFilesTo(const QString &ip, const QVariantList &urls);
     void close();
 

@@ -425,7 +425,7 @@ void GuiBehind::sendDroppedUrls(const QVariantList &urls)
 // Drop on a device card in the main list: send straight to that device
 void GuiBehind::sendFilesTo(const QString &ip, const QVariantList &urls)
 {
-    if (!overlayState().isEmpty()) return;   // busy (transfer, terms, error) or another page open
+    if (!canSendToDevice()) return;   // busy: transfer, terms, init error, text being written
     if (ip.isEmpty() || ip == "IP" || mBuddiesList.buddyByIp(ip) == nullptr) return;
     QStringList files = localFilesFromUrls(urls);
     if (files.isEmpty()) return;
@@ -682,6 +682,14 @@ void GuiBehind::overlayStateHandler() {
 
 // Returns true if the application is ready to accept
 // drag and drop for files to send
+// A device row accepts a drop unless something must not be interrupted.
+// In the two-column layout the list stays visible next to other pages.
+bool GuiBehind::canSendToDevice()
+{
+    const QString state = overlayState();
+    return state != "progress" && state != "termspage" && state != "initerr" && state != "showtext";
+}
+
 bool GuiBehind::canAcceptDrop()
 {
     QString state = overlayState();
@@ -700,7 +708,7 @@ bool GuiBehind::canAcceptDrop()
 
     // Or there could be just one buddy in the list (main list only: not during
     // a transfer or while another page is open)
-    else if (state.isEmpty() && mBuddiesList.rowCount() == 3)
+    else if (canSendToDevice() && mBuddiesList.rowCount() == 3)
         return true;
 
     return false;

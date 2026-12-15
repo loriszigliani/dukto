@@ -18,9 +18,16 @@
 
 import QtQuick 2.14
 
+// Main area. Narrow: one page at a time (devices / recent / about).
+// Wide: devices column on the left, Recenti or Info in the right pane.
 Rectangle {
+    id: inner
     state: "buddies"
     color: theme.bgColor
+
+    property bool wide: false
+    readonly property int leftWidth: wide ? 300 : width
+    readonly property int topHeight: tabBar.topHeight
 
     signal showIpList()
     signal showSettings()
@@ -30,8 +37,15 @@ Rectangle {
         state = page;
     }
 
+    readonly property bool showBuddies: wide || state === "buddies"
+    readonly property bool showRecent: state === "recent" || (wide && state === "buddies")
+    readonly property bool showAbout: state === "about"
+
     TabBar {
         id: tabBar
+        z: 10   // hover hints above the pages
+        wide: inner.wide
+        leftWidth: inner.leftWidth
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -47,86 +61,50 @@ Rectangle {
 
     BuddiesPage {
         id: buddiesPage
-        enabled: parent.state === "buddies"
+        enabled: inner.showBuddies
+        opacity: inner.showBuddies ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 180 } }
         anchors.top: tabBar.bottom
         anchors.topMargin: 8
         anchors.bottom: parent.bottom
-        width: parent.width
-        x: 200
-        opacity: 0
+        x: 0
+        width: inner.leftWidth
     }
 
-    RecentPage {
-        id: recentPage
-        enabled: parent.state === "recent"
+    Rectangle {
+        visible: inner.wide
+        x: inner.leftWidth
+        y: tabBar.topHeight
+        width: 1
+        height: parent.height - y
+        color: theme.borderColor
+    }
+
+    Item {
+        id: rightPane
+        x: inner.wide ? inner.leftWidth + 1 : 0
+        width: inner.wide ? inner.width - inner.leftWidth - 1 : inner.width
         anchors.top: tabBar.bottom
         anchors.topMargin: 8
         anchors.bottom: parent.bottom
-        width: parent.width
-        x: parent.width
-        opacity: 0
-    }
 
-    AboutPage {
-        id: aboutPage
-        enabled: parent.state === "about"
-        anchors.top: tabBar.bottom
-        anchors.topMargin: 8
-        anchors.bottom: parent.bottom
-        width: parent.width
-        x: parent.width
-        opacity: 0
-    }
-
-    states: [
-        State {
-            name: "buddies"
-
-            PropertyChanges {
-                target: buddiesPage
-                opacity: 1
-                x: 0
-            }
-        },
-        State {
-            name: "recent"
-            PropertyChanges {
-                target: buddiesPage
-                opacity: 0
-                x: -buddiesPage.width
-            }
-            PropertyChanges {
-                target: recentPage
-                opacity: 1
-                x: 0
-            }
-        },
-        State {
-            name: "about"
-
-            PropertyChanges {
-                target: buddiesPage
-                opacity: 0
-                x: -buddiesPage.width
-            }
-            PropertyChanges {
-                target: recentPage
-                opacity: 0
-                x: -recentPage.width
-            }
-            PropertyChanges {
-                target: aboutPage
-                opacity: 1
-                x: 0
-            }
-
+        RecentPage {
+            id: recentPage
+            anchors.fill: parent
+            enabled: inner.showRecent
+            opacity: inner.showRecent ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: 180 } }
         }
-    ]
 
-    transitions: [
-        Transition {
-            NumberAnimation { properties: "x,y"; easing.type: Easing.OutQuart; duration: 1000 }
-            NumberAnimation { properties: "opacity"; easing.type: Easing.InQuad; duration: 500 }
+        AboutPage {
+            id: aboutPage
+            anchors.fill: parent
+            enabled: inner.showAbout
+            opacity: inner.showAbout ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: 180 } }
         }
-    ]
+    }
 }

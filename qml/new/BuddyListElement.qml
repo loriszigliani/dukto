@@ -181,7 +181,7 @@ Item {
         anchors.fill: bg
         enabled: !card.isStatic
         onEntered: function(drag) {
-            if (guiBehind.overlayState === "" && drag.hasUrls) {
+            if (guiBehind.canSendToDevice() && drag.hasUrls) {
                 drag.accept(Qt.CopyAction);
                 card.dropHover = card.dropTarget;
             } else {
@@ -191,7 +191,7 @@ Item {
         onExited: card.dropHover = false
         onDropped: function(drop) {
             card.dropHover = false;
-            if (guiBehind.overlayState !== "" || !drop.hasUrls)
+            if (!guiBehind.canSendToDevice() || !drop.hasUrls)
                 return;
             drop.accept(Qt.CopyAction);
             if (card.dropTarget)

@@ -24,6 +24,9 @@ Item {
     height: 100
     state: "buddies"
 
+    property bool wide: false
+    property int leftWidth: width
+    readonly property int topHeight: 58   // logo + action buttons; the title row sits below
     signal clicked(string tab)
     signal settingsClicked()
 
@@ -124,33 +127,44 @@ Item {
         }
     }
 
+    // Title row. Narrow: one title (with back arrow off the main list).
+    // Wide: "Dispositivi" over the left column, the right pane's title over the right.
     Item {
         id: titleRow
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: divider.top
-        anchors.leftMargin: 14
         anchors.bottomMargin: 2
         height: 40
 
+        readonly property string paneTitle: tabBar.state === "about" ? "Info" : "Recenti"
+
         BackButton {
             id: backArrow
-            anchors.left: parent.left
-            anchors.leftMargin: -6
+            x: tabBar.wide ? tabBar.leftWidth + 14 : 8
             anchors.verticalCenter: parent.verticalCenter
-            visible: tabBar.state !== "buddies"
+            visible: tabBar.wide ? tabBar.state === "about" : tabBar.state !== "buddies"
             width: visible ? 36 : 0
             MouseArea {
                 anchors.fill: parent
                 onClicked: tabBar.select("buddies")
             }
         }
-
         SText {
-            anchors.left: backArrow.right
-            anchors.leftMargin: tabBar.state === "buddies" ? 12 : 8
+            visible: tabBar.wide
+            x: 20
             anchors.verticalCenter: parent.verticalCenter
-            text: tabBar.state === "recent" ? "Recenti" : (tabBar.state === "about" ? "Info" : "Dispositivi")
+            text: "Dispositivi"
+            font.family: duktofont.name
+            font.pixelSize: 20
+            color: theme.textColor
+        }
+        SText {
+            x: tabBar.wide ? (backArrow.visible ? backArrow.x + backArrow.width + 10 : tabBar.leftWidth + 20)
+                           : (backArrow.visible ? backArrow.x + backArrow.width + 8 : 20)
+            anchors.verticalCenter: parent.verticalCenter
+            text: tabBar.wide ? titleRow.paneTitle
+                              : (tabBar.state === "recent" ? "Recenti" : (tabBar.state === "about" ? "Info" : "Dispositivi"))
             font.family: duktofont.name
             font.pixelSize: 20
             color: theme.textColor
