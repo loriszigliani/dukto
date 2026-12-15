@@ -49,6 +49,8 @@ private Q_SLOTS:
     void connectionError(QAbstractSocket::SocketError error);
 
 private:
+    static const int connectTimeoutMs = 10000;
+    void connectToDest();
     void reportError(const QString &error);
 
     QTcpSocket *socket;

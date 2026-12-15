@@ -112,18 +112,21 @@ Flickable {
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
             anchors.bottom: localBuddy.bottom
-            anchors.bottomMargin: 5
-            anchors.leftMargin: 74
-            anchors.rightMargin: 24
-            border.color: theme.themeColor
-            border.width: 2
-            height: 25
+            anchors.bottomMargin: 9
+            anchors.leftMargin: 76
+            anchors.rightMargin: 54
+            border.color: destinationText.activeFocus ? theme.themeColor : theme.borderColor
+            border.width: 1.5
+            radius: 8
+            height: 30
             color: theme.bgColor
 
             TextInput {
                 id: destinationText
                 anchors.fill: parent
-                anchors.margins: 4
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                verticalAlignment: TextInput.AlignVCenter
                 readOnly: false
                 smooth: true
                 font.pixelSize: 14
@@ -141,19 +144,37 @@ Flickable {
                 }
             }
 
-            Image {
-                anchors.top: destinationText.top
-                anchors.topMargin: -4
-                anchors.left: destinationText.right
-                anchors.leftMargin: 5
-                source: "Paste.png"
-                height: 25
-                width: 25
+            SText {
+                visible: destinationText.text === ""
+                anchors.left: destinationText.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: "es. 192.168.1.20"
+                font.pixelSize: 14
+                color: theme.inactiveTextColor
+            }
+
+            Rectangle {
+                anchors.left: parent.right
+                anchors.leftMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                width: 30
+                height: 30
+                radius: 8
+                color: pasteHover.hovered ? theme.darkerBgColor : "transparent"
+                border.color: theme.borderColor
+                border.width: 1
+
+                HoverHandler { id: pasteHover; cursorShape: Qt.PointingHandCursor }
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: "clipboard-text"
+                    size: 18
+                    color: theme.themeColor
+                }
 
                 MouseArea {
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: guiBehind.pasteDestinationIp();
                 }
             }

@@ -278,7 +278,7 @@ void GuiBehind::receiveDirComplete(const QString &name, const QString &path) {
 
 void GuiBehind::receiveTextComplete(const QString &text) {
     // Add an entry to recent activities
-    mRecentList.addRecent("Text snippet", text, "text", mCurrentTransferBuddy, text.size());
+    mRecentList.addRecent("Testo", text, "text", mCurrentTransferBuddy, text.size());
 }
 
 void GuiBehind::receiveComplete() {
@@ -322,14 +322,14 @@ void GuiBehind::changeDestinationFolder()
         // Qt use QUrl::toString(QUrl::PrettyDecoded) to convert QUrl to QString in
         // QFileDialog::getExistingDirectory's internal implementation. Some characters
         // like spaces will be wrongly decoded
-        QUrl url = QFileDialog::getExistingDirectoryUrl(mView, "Change folder", QUrl(gSettings->destPath()), QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+        QUrl url = QFileDialog::getExistingDirectoryUrl(mView, "Scegli la cartella di ricezione", QUrl(gSettings->destPath()), QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
         if (url.isEmpty()) {
             return;
         }
         dirname = url.toString(QUrl::FullyEncoded);
         AndroidStorage::grantUriPermission(AndroidStorage::parseUri(dirname), true);
 #else
-        dirname = QFileDialog::getExistingDirectory(mView, "Change folder", gSettings->destPath(), QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+        dirname = QFileDialog::getExistingDirectory(mView, "Scegli la cartella di ricezione", gSettings->destPath(), QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
         if (dirname.isEmpty()) {
             return;
         }
@@ -337,7 +337,7 @@ void GuiBehind::changeDestinationFolder()
         if (testFolder(dirname)) {
             break;
         }
-        QMessageBox::critical(mView, "Error", QStringLiteral("The chosen directory is not writable, please choose another one"));
+        QMessageBox::critical(mView, "Errore", QStringLiteral("Non è possibile scrivere in questa cartella: scegline un'altra."));
     };
 
     // Set the new folder as destination
@@ -432,7 +432,7 @@ void GuiBehind::sendSomeFiles()
     // Qt use QUrl::toString(QUrl::PrettyDecoded) to convert QUrl to QString in
     // QFileDialog::getOpenFileNames' internal implementation. Some characters
     // like spaces will be wrongly decoded
-    const QList<QUrl> urls = QFileDialog::getOpenFileUrls(mView, "Send some files");
+    const QList<QUrl> urls = QFileDialog::getOpenFileUrls(mView, "Scegli i file da inviare");
     if (urls.isEmpty()) {
         return;
     }
@@ -440,7 +440,7 @@ void GuiBehind::sendSomeFiles()
         files << url.toString(QUrl::FullyEncoded);
     }
 #else
-    files = QFileDialog::getOpenFileNames(mView, "Send some files");
+    files = QFileDialog::getOpenFileNames(mView, "Scegli i file da inviare");
     if (files.isEmpty()) {
         return;
     }
@@ -457,13 +457,13 @@ void GuiBehind::sendFolder()
     // Qt use QUrl::toString(QUrl::PrettyDecoded) to convert QUrl to QString in
     // QFileDialog::getExistingDirectory's internal implementation. Some characters
     // like spaces will be wrongly decoded
-    QUrl url = QFileDialog::getExistingDirectoryUrl(mView, "Send a folder", QUrl(), QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+    QUrl url = QFileDialog::getExistingDirectoryUrl(mView, "Scegli la cartella da inviare", QUrl(), QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
     if (url.isEmpty()) {
         return;
     }
     dirname = url.toString(QUrl::FullyEncoded);
 #else
-    dirname = QFileDialog::getExistingDirectory(mView, "Send a folder", QString(), QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+    dirname = QFileDialog::getExistingDirectory(mView, "Scegli la cartella da inviare", QString(), QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
     if (dirname.isEmpty()) {
         return;
     }
@@ -627,11 +627,11 @@ bool GuiBehind::prepareStartTransfer(QString *ip, qint16 *port)
 void GuiBehind::sendFileComplete()
 {
     // Show completed message
-    setMessagePageTitle("Invio");
+    setMessagePageTitle("Invio completato");
 #ifdef DESKTOP_APP
-    setMessagePageText("Invio completato!\n\nVuoi inviare altro? Trascina qui file e cartelle.");
+    setMessagePageText("Vuoi inviare altro? Trascina qui file e cartelle, oppure scegli dalla pagina di invio.");
 #else
-    setMessagePageText("Invio completato!");
+    setMessagePageText("Il destinatario ha ricevuto tutto.");
 #endif
     setMessagePageBackState("send");
 
@@ -700,8 +700,16 @@ bool GuiBehind::canAcceptDrop()
 // Handles send error
 void GuiBehind::sendFileError(const QString &error)
 {
-    QString errorText = "Sorry, an error has occurred while sending your data...\n\n" + error;
-    setMessagePageTitle("Errore");
+    QString errorText;
+    if (error.contains("refused", Qt::CaseInsensitive))
+        errorText = "Il dispositivo non accetta la connessione: LanBucket (o Dukto) su quel computer potrebbe essere chiuso o bloccato.";
+    else if (error.contains("timed out", Qt::CaseInsensitive) || error.contains("unreachable", Qt::CaseInsensitive))
+        errorText = "Il dispositivo non risponde. Controlla che sia nella stessa rete e che il firewall consenta LanBucket (porta TCP 4644).";
+    else if (error.contains("closed", Qt::CaseInsensitive))
+        errorText = "Il destinatario ha interrotto il trasferimento.";
+    else
+        errorText = "Si è verificato un errore durante l'invio.\n\n" + error;
+    setMessagePageTitle("Errore di invio");
     setMessagePageText(errorText);
     setMessagePageBackState("send");
 
@@ -721,8 +729,8 @@ void GuiBehind::sendFileError(const QString &error)
 void GuiBehind::receiveFileCancelled(const QString &error)
 {
     if (error.isEmpty() == false) {
-        QString errorText = "An error has occurred during the transfer... The data you received could be incomplete or broken.\n\n" + error;
-        setMessagePageTitle("Errore");
+        QString errorText = "Il trasferimento si è interrotto: i dati ricevuti potrebbero essere incompleti.\n\n" + error;
+        setMessagePageTitle("Errore di ricezione");
         setMessagePageText(errorText);
         setMessagePageBackState("");
         emit gotoMessagePage();

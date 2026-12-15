@@ -67,37 +67,47 @@ Rectangle {
 
     SText {
         id: boxSender
-        anchors.left: backIcon.right
-        anchors.top: parent.top
-        anchors.leftMargin: 17
+        anchors.left: backIcon.left
+        anchors.top: backIcon.bottom
+        anchors.topMargin: 14
         anchors.right: parent.right
-        anchors.rightMargin: 20
-        anchors.topMargin: 45
+        anchors.rightMargin: 12
         elide: Text.ElideRight
-        font.pixelSize: 16
-        text: (guiBehind.textSnippetSending ? "to " : "from ") + guiBehind.textSnippetBuddy
-        color: theme.textColor
+        font.pixelSize: 14
+        text: (guiBehind.textSnippetSending ? "Destinatario: " : "Ricevuto da: ") + guiBehind.textSnippetBuddy
+        color: theme.dimmedTextColor
     }
 
 
     Rectangle {
         id: rectangleText
-        border.color: theme.themeColor
+        border.color: textEditSnippet.activeFocus && guiBehind.textSnippetSending ? theme.themeColor : theme.borderColor
         border.width: 1
+        radius: 12
         anchors.top: boxSender.bottom
         anchors.topMargin: 10
         anchors.left: parent.left
-        anchors.leftMargin: 15
+        anchors.leftMargin: 12
         anchors.bottom: buttonCopy.top
-        anchors.bottomMargin: 20
+        anchors.bottomMargin: 14
         anchors.right: parent.right
-        anchors.rightMargin: 10
-        color: theme.bgColor
+        anchors.rightMargin: 12
+        color: theme.lighterBgColor
+
+        SText {
+            visible: guiBehind.textSnippetSending && textEditSnippet.text === ""
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.margins: 12
+            text: "Scrivi qui il testo da inviare…"
+            font.pixelSize: 14
+            color: theme.inactiveTextColor
+        }
 
         Flickable {
             id: flickableText
             anchors.fill: parent
-            anchors.margins: 5
+            anchors.margins: 12
             contentHeight: textEditSnippet.paintedHeight
             flickableDirection: Flickable.VerticalFlick
 
@@ -117,9 +127,9 @@ Rectangle {
             TextEdit {
                 id: textEditSnippet
                 color: theme.textColor
-                width: rectangleText.width - 10
+                width: rectangleText.width - 24
                 font.family: duktofontsmall.name
-                font.pixelSize: 13
+                font.pixelSize: 14
                 focus: true
                 selectByMouse: true
                 wrapMode: TextEdit.Wrap
@@ -139,10 +149,12 @@ Rectangle {
         id: buttonCopy
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.rightMargin: 10
-        anchors.bottomMargin: 10
+        anchors.rightMargin: 12
+        anchors.bottomMargin: 14
+        width: 200
+        icon: guiBehind.textSnippetSending ? "clipboard-text" : "copy"
         buttonEnabled: guiBehind.textSnippetSending ? guiBehind.clipboardTextAvailable : true
-        label: guiBehind.textSnippetSending ? "Paste from clipboard" : "Copy to clipboard"
+        label: guiBehind.textSnippetSending ? "Incolla dagli appunti" : "Copia negli appunti"
         Connections {
             function onClicked() {
                 if (guiBehind.textSnippetSending)
@@ -158,8 +170,10 @@ Rectangle {
         id: buttonSend
         anchors.left: parent.left
         anchors.bottom: parent.bottom
-        anchors.leftMargin: 15
-        anchors.bottomMargin: 10
+        anchors.leftMargin: 12
+        anchors.bottomMargin: 14
+        width: 120
+        icon: "upload"
         label: "Invia"
         visible: guiBehind.textSnippetSending
         buttonEnabled: textEditSnippet.text !== ""

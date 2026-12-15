@@ -18,131 +18,167 @@
 
 import QtQuick 2.14
 
+// Transfer in progress: a centred card over the dimmed page.
 Rectangle {
     id: progressPage
     color: "transparent"
+
+    readonly property bool sending: guiBehind.currentTransferSending
 
     MouseArea {
         anchors.fill: parent
     }
 
     Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: 220
+        id: card
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 32, 460)
+        height: content.height + 48
+        radius: 16
+        color: theme.lighterBgColor
+        border.color: theme.borderColor
+        border.width: 1
 
-        Rectangle {
-            id: backRecangle
-            color: theme.themeColor
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: parent.width * 2
-        }
+        Column {
+            id: content
+            x: 24
+            y: 24
+            width: card.width - 48
 
-        Image {
-            source: "BottomShadow.png"; visible: false
-            anchors.bottom: backRecangle.top
-            anchors.left: backRecangle.left
-            anchors.right: backRecangle.right
-            fillMode: Image.TileHorizontally
-        }
+            Item {
+                width: parent.width
+                height: 48
 
-        Image {
-            source: "TopShadow.png"; visible: false
-            anchors.top: backRecangle.bottom
-            anchors.left: backRecangle.left
-            anchors.right: backRecangle.right
-            fillMode: Image.TileHorizontally
-        }
+                Rectangle {
+                    id: badge
+                    width: 48
+                    height: 48
+                    radius: 14
+                    color: theme.themeColor
 
-        Image {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            source: "PanelGradient.png"; visible: false
-        }
+                    Icon {
+                        anchors.centerIn: parent
+                        name: progressPage.sending ? "upload" : "download"
+                        size: 26
+                        color: "#ffffff"
+                    }
+                }
 
-        SmoothText {
-            id: boxTitle
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.leftMargin: 15
-            anchors.topMargin: 5
-            font.pixelSize: 64
-            text: guiBehind.currentTransferSending ? "Sending data" : "Receiving data"
-        }
+                SText {
+                    id: title
+                    anchors.left: badge.right
+                    anchors.leftMargin: 14
+                    anchors.right: parent.right
+                    anchors.bottom: parent.verticalCenter
+                    anchors.bottomMargin: 1
+                    elide: Text.ElideRight
+                    font.family: duktofont.name
+                    font.pixelSize: 21
+                    color: theme.textColor
+                    text: progressPage.sending ? "Invio in corso" : "Ricezione in corso"
+                }
 
-        SText {
-            id: boxSender
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.leftMargin: 17
-            anchors.right: progressBar.right
-            anchors.topMargin: 45
-            elide: Text.ElideRight
-            font.pixelSize: 16
-            text: (guiBehind.currentTransferSending ? "to " : "from ") + guiBehind.currentTransferBuddy
-        }
-
-        SText {
-            id: boxItem
-            anchors.left: parent.left
-            anchors.top: boxSender.bottom
-            anchors.leftMargin: 17
-            anchors.right: progressBar.right
-            anchors.topMargin: 15
-            elide: Text.ElideRight
-            font.pixelSize: 16
-            text: guiBehind.currentTransferItem
-        }
-
-        Rectangle {
-            id: progressBar
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: boxItem.bottom
-            anchors.leftMargin: 17
-            anchors.rightMargin: 17
-            anchors.topMargin: 10
-            color: theme.themeColor
-            height: 40
-
-            Rectangle {
-                id: progressFiller
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                color: theme.themeTextColor
-                width: parent.width * guiBehind.currentTransferProgress / 100;
-            }
-        }
-
-        Button {
-            id: abortButton
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            anchors.rightMargin: 17
-            anchors.bottomMargin: 17
-            width: 75
-            label: "Annulla"
-            Connections {
-                function onClicked() {
-                    guiBehind.abortTransfer()
+                SText {
+                    anchors.left: title.left
+                    anchors.right: parent.right
+                    anchors.top: parent.verticalCenter
+                    anchors.topMargin: 3
+                    elide: Text.ElideRight
+                    font.pixelSize: 13
+                    color: theme.dimmedTextColor
+                    text: (progressPage.sending ? "a " : "da ") + guiBehind.currentTransferBuddy
                 }
             }
-        }
 
-        SText {
-            id: statusText
-            anchors.left: parent.left
-            anchors.right: abortButton.left
-            anchors.verticalCenter: abortButton.verticalCenter
-            anchors.leftMargin: 17
-            anchors.rightMargin: 17            
-            font.pixelSize: 17
-            elide: Text.ElideRight
-            text: guiBehind.currentTransferStats
+            Item { width: 1; height: 22 }
+
+            Item {
+                width: parent.width
+                height: 22
+                visible: guiBehind.currentTransferItem !== ""
+
+                Icon {
+                    id: fileIcon
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "file"
+                    size: 18
+                    color: theme.dimmedTextColor
+                }
+
+                SText {
+                    anchors.left: fileIcon.right
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideMiddle
+                    font.pixelSize: 14
+                    color: theme.textColor
+                    text: guiBehind.currentTransferItem
+                }
+            }
+
+            Item { width: 1; height: 12 }
+
+            Rectangle {
+                id: track
+                width: parent.width
+                height: 8
+                radius: 4
+                color: theme.darkerBgColor
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    radius: 4
+                    color: theme.themeColor
+                    width: Math.max(guiBehind.currentTransferProgress > 0 ? 8 : 0,
+                                    track.width * guiBehind.currentTransferProgress / 100)
+                    Behavior on width { NumberAnimation { duration: 180 } }
+                }
+            }
+
+            Item { width: 1; height: 8 }
+
+            Item {
+                width: parent.width
+                height: 18
+
+                SText {
+                    anchors.left: parent.left
+                    anchors.right: percent.left
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                    font.pixelSize: 13
+                    color: theme.dimmedTextColor
+                    text: guiBehind.currentTransferStats
+                }
+
+                SText {
+                    id: percent
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: 13
+                    color: theme.textColor
+                    text: Math.round(guiBehind.currentTransferProgress) + "%"
+                }
+            }
+
+            Item { width: 1; height: 22 }
+
+            Item {
+                width: parent.width
+                height: 36
+
+                ButtonDark {
+                    anchors.right: parent.right
+                    width: 120
+                    icon: "x"
+                    label: "Annulla"
+                    onClicked: guiBehind.abortTransfer()
+                }
+            }
         }
     }
 }

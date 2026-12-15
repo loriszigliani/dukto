@@ -19,6 +19,8 @@
 #include "sender.h"
 #include <QTcpSocket>
 #include <QNetworkProxy>
+#include <QPointer>
+#include <QTimer>
 
 QByteArray Sender::textElementName = QStringLiteral("___DUKTO___TEXT___").toUtf8();
 
@@ -49,7 +51,7 @@ void Sender::sendFiles(const QStringList &paths) {
         return;
     }
     emit started(totalBytes);
-    socket->connectToHost(dest, port, QTcpSocket::WriteOnly);
+    connectToDest();
 }
 
 void Sender::sendFile(const QString &path, const QString &name) {
@@ -66,7 +68,7 @@ void Sender::sendFile(const QString &path, const QString &name) {
         filesToSend[0].setName(name);
     }
     emit started(totalBytes);
-    socket->connectToHost(dest, port, QTcpSocket::WriteOnly);
+    connectToDest();
 }
 
 
@@ -78,7 +80,7 @@ void Sender::sendText(const QString &text) {
     textToSend = text.toUtf8();
     totalBytes = textToSend.size();
     emit started(totalBytes);
-    socket->connectToHost(dest, port, QTcpSocket::WriteOnly);
+    connectToDest();
 }
 
 void Sender::abort() {
@@ -115,7 +117,7 @@ void Sender::sendData() {
                     // text
                     fileName = textElementName;
                     size = textToSend.size();
-                    emit itemProgress(totalElements, currentFileIndex + 1, QStringLiteral("Text snippet"));
+                    emit itemProgress(totalElements, currentFileIndex + 1, QStringLiteral("Testo"));
                 } else {
                     // file / directory
                     currentFile = &(filesToSend[currentFileIndex]);
@@ -208,6 +210,18 @@ void Sender::sendData() {
         }
     }
 
+}
+
+// Connects with a time limit: a firewall that silently drops packets would
+// otherwise leave the transfer on "Connessione..." for minutes.
+void Sender::connectToDest() {
+    socket->connectToHost(dest, port, QTcpSocket::WriteOnly);
+    QPointer<QTcpSocket> attempt(socket);
+    QTimer::singleShot(connectTimeoutMs, this, [this, attempt]() {
+        if (attempt && socket == attempt && socket->state() != QAbstractSocket::ConnectedState) {
+            reportError(QStringLiteral("Connection timed out"));
+        }
+    });
 }
 
 void Sender::connectionError(QAbstractSocket::SocketError error) {

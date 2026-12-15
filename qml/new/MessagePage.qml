@@ -18,90 +18,91 @@
 
 import QtQuick 2.14
 
+// Result / error message: a centred card with an outcome icon.
 Rectangle {
     id: messagePage
     color: "transparent"
 
     signal back(string backState)
 
+    readonly property bool isError: guiBehind.messagePageTitle.indexOf("Errore") === 0
+
     MouseArea {
         anchors.fill: parent
     }
 
     Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: 200
+        id: card
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 32, 460)
+        height: content.height + 48
+        radius: 16
+        color: theme.lighterBgColor
+        border.color: theme.borderColor
+        border.width: 1
 
-        Rectangle {
-            id: backRecangle
-            color: theme.themeColor
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: parent.width * 2
-        }
+        Column {
+            id: content
+            x: 24
+            y: 24
+            width: card.width - 48
 
-        Image {
-            source: "BottomShadow.png"; visible: false
-            anchors.bottom: backRecangle.top
-            anchors.left: backRecangle.left
-            anchors.right: backRecangle.right
-            fillMode: Image.TileHorizontally
-        }
+            Item {
+                width: parent.width
+                height: 48
 
-        Image {
-            source: "TopShadow.png"; visible: false
-            anchors.top: backRecangle.bottom
-            anchors.left: backRecangle.left
-            anchors.right: backRecangle.right
-            fillMode: Image.TileHorizontally
-        }
+                Rectangle {
+                    id: badge
+                    width: 48
+                    height: 48
+                    radius: 14
+                    color: messagePage.isError ? "#d63939" : theme.themeColor
 
-        Image {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            source: "PanelGradient.png"; visible: false
-        }
+                    Icon {
+                        anchors.centerIn: parent
+                        name: messagePage.isError ? "alert-circle" : "check"
+                        size: 26
+                        color: "#ffffff"
+                    }
+                }
 
-        BackButton {
-            id: backIcon
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.topMargin: 14
-            anchors.leftMargin: 12
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: messagePage.back(guiBehind.messagePageBackState);
+                SText {
+                    anchors.left: badge.right
+                    anchors.leftMargin: 14
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                    font.family: duktofont.name
+                    font.pixelSize: 21
+                    color: theme.textColor
+                    text: guiBehind.messagePageTitle
+                }
             }
-        }
 
-        SText {
-            id: boxTitle
-            anchors.left: backIcon.right
-            anchors.verticalCenter: backIcon.verticalCenter
-            anchors.verticalCenterOffset: -1
-            anchors.leftMargin: 12
-            font.family: duktofont.name
-            font.pixelSize: 28
-            text: guiBehind.messagePageTitle
-        }
+            Item { width: 1; height: 18 }
 
-        SText {
-            anchors.top: backIcon.bottom
-            anchors.left: boxTitle.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.topMargin: 20
-            anchors.bottomMargin: 10
-            anchors.rightMargin: 5
-            font.pixelSize: 14
-            wrapMode: Text.Wrap
-            text: guiBehind.messagePageText
+            SText {
+                width: parent.width
+                wrapMode: Text.Wrap
+                font.pixelSize: 14
+                lineHeight: 1.15
+                color: theme.dimmedTextColor
+                text: guiBehind.messagePageText
+            }
+
+            Item { width: 1; height: 22 }
+
+            Item {
+                width: parent.width
+                height: 36
+
+                ButtonDark {
+                    anchors.right: parent.right
+                    width: 120
+                    label: "Chiudi"
+                    onClicked: messagePage.back(guiBehind.messagePageBackState)
+                }
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 .pragma library
 // Tabler Icons (MIT, https://tabler.io/icons) codepoints, webfont 3.58.0
 var cp = {
+    "download": "\uea96", "alert-circle": "\uea05", "circle-check": "\uea67", "copy": "\uea7a",
     "inbox": "\ueac4",
     "folder": "\ueaad",
     "history": "\uebea",
