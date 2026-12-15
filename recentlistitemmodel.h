@@ -34,7 +34,9 @@ public:
         TypeIcon,
         DateTime,
         Sender,
-        Size
+        Size,
+        Day,
+        Time
     };
 };
 

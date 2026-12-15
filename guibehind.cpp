@@ -54,6 +54,8 @@
 #else
 #include <QDateTime>
 #endif
+#include <QProcess>
+#include <QFileInfo>
 
 #define NETWORK_PORT 4644 // 6742
 
@@ -320,6 +322,22 @@ void GuiBehind::openFile(const QString &path)
     AndroidStorage::revokeUriPermission(uri);
 #else
     QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+#endif
+}
+
+// Reveal a received file or folder in Finder / Explorer (selected),
+// falling back to opening the containing folder.
+void GuiBehind::showInFolder(const QString &path)
+{
+#if defined(Q_OS_MACOS)
+    if (QProcess::startDetached("open", {"-R", path})) return;
+#elif defined(Q_OS_WIN)
+    if (QProcess::startDetached("explorer.exe", {"/select,", QDir::toNativeSeparators(path)})) return;
+#endif
+#ifndef Q_OS_ANDROID
+    QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
+#else
+    openFile(path);
 #endif
 }
 

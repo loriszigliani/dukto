@@ -18,6 +18,8 @@ var cp = {
     "network": "\uf09f",
     "info-circle": "\ueac5",
     "file": "\ueaa4",
+    "external-link": "\uea99",
+    "folder-search": "\uf918",
     "folder-up": "\uf91c",
     "clipboard-text": "\uf089",
     "message": "\ueaef",

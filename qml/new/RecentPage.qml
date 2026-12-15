@@ -18,119 +18,174 @@
 
 import QtQuick 2.14
 
-Flickable {
+// Received items, newest first, grouped by day. Click opens; the folder
+// button reveals the file in Finder / Explorer.
+Item {
     id: recentPage
     clip: true
-    interactive: (recentList.count === 0 && sorryText.y + sorryText.height + 20 > recentPage.height)
-    flickableDirection: Flickable.VerticalFlick
-    contentHeight: (recentList.count === 0 ? (sorryText.y + sorryText.height + 20) : recentPage.height)
-    boundsBehavior: Flickable.StopAtBounds
 
     signal showText();
 
-    SmoothText {
-        id: badSmile
+    // Empty state
+    Column {
+        visible: recentList.count === 0
         anchors.left: parent.left
-        anchors.leftMargin: 40
+        anchors.right: parent.right
         anchors.top: parent.top
-        font.pixelSize: 160
-        text: ":-("
-        color: theme.textColor
-        visible: (recentList.count === 0)
-    }
+        anchors.margins: 20
+        anchors.topMargin: 28
+        spacing: 10
 
-    SText  {
-        id: sorryText
-        y: badSmile.y + badSmile.height / 2 + 20
-        // anchors.topMargin: 10
-        anchors.left: parent.left
-        anchors.leftMargin: 40
-        font.pixelSize: 17
-        color: theme.textColor
-        text: "Non hai ancora\nricevuto nulla..."
-        visible: (recentList.count === 0)
+        Rectangle {
+            width: 48
+            height: 48
+            radius: 14
+            color: theme.darkerBgColor
+            Icon {
+                anchors.centerIn: parent
+                name: "inbox"
+                size: 24
+                color: theme.textColor
+            }
+        }
+        SText {
+            width: parent.width
+            text: "Niente di ricevuto per ora"
+            font.pixelSize: 17
+            font.family: duktofont.name
+            color: theme.textColor
+        }
+        SText {
+            width: parent.width
+            text: "File, cartelle e testi che ricevi compaiono qui."
+            wrapMode: Text.WordWrap
+            font.pixelSize: 13
+            color: theme.dimmedTextColor
+        }
     }
 
     ListView {
         id: recentList
         anchors.fill: parent
-        spacing: 10
-        anchors.leftMargin: 25
-        model: recentListData // EsempioRecent {}
+        anchors.leftMargin: 20
+        anchors.rightMargin: 12
+        clip: true
+        model: recentListData
+        section.property: "day"
+        section.delegate: Item {
+            width: ListView.view.width
+            height: 32
+            SText {
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 6
+                text: section
+                font.pixelSize: 12
+                color: theme.dimmedTextColor
+            }
+        }
 
-        Component {
-             id: recentDelegate
-             Item {
-                 anchors.left: parent.left
-                 anchors.right: parent.right
-                 width: parent.width
-                 height: 36
+        delegate: Item {
+            id: row
+            width: ListView.view.width
+            height: 60
+            readonly property bool isText: type === "text"
+            readonly property string iconName: isText ? "message" : (type === "file" ? "file" : "folder")
 
-                 MouseArea {
-                     id: recentMouseArea
-                     anchors.fill: parent
-                     hoverEnabled: true
-                     onClicked: {
-                         if (type === "text")
-                             guiBehind.showTextSnippet(value, sender);
-                         else if (type === "file" || type === "dir")
-                             guiBehind.openFile(value);
-                     }
-                 }
+            Rectangle {
+                anchors.fill: parent
+                anchors.leftMargin: -8
+                radius: 8
+                color: rowMouse.containsMouse ? theme.darkerBgColor : "transparent"
+            }
 
-                 Rectangle {
-                     anchors.fill: parent
-                     color: "transparent"
-                     visible: recentMouseArea.containsMouse;
-                     Rectangle {
-                         anchors.right: parent.right
-                         anchors.top: parent.top
-                         anchors.bottom: parent.bottom
-                         width: 5
-                         color: theme.themeColor
-                     }
-                 }
+            MouseArea {
+                id: rowMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    if (row.isText)
+                        guiBehind.showTextSnippet(value, sender);
+                    else
+                        guiBehind.openFile(value);
+                }
+            }
 
-                 Rectangle {
-                     id: fileImage
-                     anchors.verticalCenter: parent.verticalCenter
-                     width: 32
-                     height: 32
-                     color: theme.themeColor
-                     Image {
-                         source: typeIcon
-                         width: 32
-                         height: 32
-                     }
-                 }
-                 SText {
-                     id: recentNameText
-                     anchors.top: fileImage.top
-                     anchors.topMargin: -2
-                     anchors.left: fileImage.right
-                     anchors.leftMargin: 10
-                     anchors.right: parent.right
-                     anchors.rightMargin: 20
-                     font.pixelSize: 14
-                     color: theme.textColor
-                     elide: Text.ElideRight
-                     text: name
-                 }
-                 SText {
-                     anchors.left: recentNameText.left
-                     anchors.leftMargin: 0
-                     anchors.right: parent.right
-                     anchors.rightMargin: 20
-                     anchors.bottom: fileImage.bottom
-                     anchors.bottomMargin: -1
-                     font.pixelSize: 12
-                     elide: Text.ElideRight
-                     color: theme.dimmedTextColor
-                     text: "da " + sender + ", " + dateTime
-                 }
-             }
-         }
+            Rectangle {
+                id: typeBadge
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: 36
+                height: 36
+                radius: 10
+                color: theme.darkerBgColor
+                Icon {
+                    anchors.centerIn: parent
+                    name: row.iconName
+                    size: 18
+                    color: theme.textColor
+                }
+            }
 
-        delegate: recentDelegate
+            SText {
+                id: nameText
+                anchors.left: typeBadge.right
+                anchors.leftMargin: 12
+                anchors.right: revealButton.left
+                anchors.rightMargin: 8
+                anchors.bottom: parent.verticalCenter
+                anchors.bottomMargin: 1
+                text: row.isText ? "Testo" : name.replace(/ \([^()]*\)$/, "")
+                elide: Text.ElideMiddle
+                font.pixelSize: 14
+                color: theme.textColor
+            }
+            SText {
+                anchors.left: nameText.left
+                anchors.right: nameText.right
+                anchors.top: parent.verticalCenter
+                anchors.topMargin: 2
+                text: "da " + sender + " · " + time + (size !== "" && !row.isText ? " · " + size : "")
+                elide: Text.ElideRight
+                font.pixelSize: 12
+                color: theme.dimmedTextColor
+            }
+
+            // reveal in folder (files and folders only)
+            Rectangle {
+                id: revealButton
+                visible: !row.isText && guiBehind.isDesktopApp()
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: visible ? 32 : 0
+                height: 32
+                radius: 8
+                color: revealMouse.containsMouse ? theme.lighterBgColor : "transparent"
+                border.width: revealMouse.containsMouse ? 1 : 0
+                border.color: theme.borderColor
+                Icon {
+                    anchors.centerIn: parent
+                    name: "folder-search"
+                    size: 18
+                    color: theme.textColor
+                }
+                MouseArea {
+                    id: revealMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: guiBehind.showInFolder(value)
+                }
+            }
+
+            Rectangle {
+                anchors.left: nameText.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: theme.borderColor
+            }
+        }
     }
 }

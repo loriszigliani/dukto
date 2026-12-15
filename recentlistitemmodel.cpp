@@ -32,6 +32,8 @@ RecentListItemModel::RecentListItemModel() :
     roleNames[DateTime] = "dateTime";
     roleNames[Sender] = "sender";
     roleNames[Size] = "size";
+    roleNames[Day] = "day";
+    roleNames[Time] = "time";
     setItemRoleNames(roleNames);
 }
 
@@ -79,5 +81,11 @@ void RecentListItemModel::addRecent(const QString &name, const QString &value, c
     it->setData(datetime, RecentListItemModel::DateTime);
     it->setData(sender, RecentListItemModel::Sender);
     it->setData(sizeFormatted, RecentListItemModel::Size);
+    // section key for the list ("Oggi" for the current day; the app keeps
+    // recents for this session only, so older days are rare)
+    const QDate today = now.date();
+    it->setData(today == QDate::currentDate() ? QStringLiteral("Oggi")
+                : QLocale(QLocale::Italian).toString(today, "d MMMM yyyy"), RecentListItemModel::Day);
+    it->setData(now.toString("HH:mm"), RecentListItemModel::Time);
     insertRow(0, it);
 }

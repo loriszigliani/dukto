@@ -220,6 +220,7 @@ public:
     Q_INVOKABLE void refreshIpList();
     Q_INVOKABLE void showTextSnippet(const QString &text, const QString &sender);
     Q_INVOKABLE void openFile(const QString &path);
+    Q_INVOKABLE void showInFolder(const QString &path);
     Q_INVOKABLE void changeDestinationFolder();
     Q_INVOKABLE void showSendPage(const QString &ip);
     Q_INVOKABLE void sendSomeFiles();
