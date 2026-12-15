@@ -48,6 +48,10 @@ public:
     void saveNotificationEnabled(bool enabled);
     bool closeToTrayEnabled();
     void saveCloseToTrayEnabled(bool enabled);
+    bool alwaysOnTop();
+    void saveAlwaysOnTop(bool enabled);
+    int layoutVersion();
+    void saveLayoutVersion(int version);
     bool autoCheckUpdates();
     void saveAutoCheckUpdates(bool enabled);
     QDate checkDate();

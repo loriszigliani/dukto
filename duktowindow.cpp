@@ -54,7 +54,7 @@ DuktoWindow::DuktoWindow(GuiBehind *gb, QQuickWidget *parent) :
     setWindowTitle("LanBucket");
     setWindowFlags(Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowSystemMenuHint | Qt::WindowCloseButtonHint | Qt::WindowMinimizeButtonHint | Qt::WindowMaximizeButtonHint);
     // Resizable: the layout follows the window, content width is capped in QML
-    setMinimumSize(380, 560);
+    setMinimumSize(380, 480);
     setWindowIcon(QIcon(":/dukto.png"));
 #endif
 

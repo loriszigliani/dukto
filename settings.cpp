@@ -147,6 +147,24 @@ void Settings::saveCloseToTrayEnabled(bool enabled) {
     mSettings.sync();
 }
 
+bool Settings::alwaysOnTop() {
+    return mSettings.value("AlwaysOnTop", false).toBool();
+}
+
+void Settings::saveAlwaysOnTop(bool enabled) {
+    mSettings.setValue("AlwaysOnTop", enabled);
+    mSettings.sync();
+}
+
+int Settings::layoutVersion() {
+    return mSettings.value("LayoutVersion", 1).toInt();
+}
+
+void Settings::saveLayoutVersion(int version) {
+    mSettings.setValue("LayoutVersion", version);
+    mSettings.sync();
+}
+
 bool Settings::autoCheckUpdates() {
     return mSettings.value("CheckUpdates", true).toBool();
 }

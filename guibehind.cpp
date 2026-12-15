@@ -159,9 +159,18 @@ void GuiBehind::setViewer(DuktoWindow *view) {
     view->setSource(QUrl("qrc:/qml/dukto/Dukto.qml"));
 #ifdef DESKTOP_APP
     view->restoreGeometry(gSettings->windowGeometry());
-    // Default size (also upgrades the old fixed 350px window)
-    if (view->width() < 420 || view->height() < 640)
-        view->resize(qMax(view->width(), 420), qMax(view->height(), 640));
+    // Landscape two-column layout: once, replace the old portrait size
+    if (gSettings->layoutVersion() < 2) {
+        view->resize(900, 600);
+        if (QScreen *screen = view->screen()) {
+            const QRect avail = screen->availableGeometry();
+            view->move(avail.center() - QPoint(450, 300));
+        }
+        gSettings->saveWindowGeometry(view->saveGeometry());
+        gSettings->saveLayoutVersion(2);
+    }
+    if (gSettings->alwaysOnTop())
+        view->setWindowFlag(Qt::WindowStaysOnTopHint, true);
 #else
     view->showMaximized();
 #endif
@@ -1069,6 +1078,30 @@ void GuiBehind::setCloseToTray(bool enabled) {
 
 bool GuiBehind::closeToTray() {
     return gSettings->closeToTrayEnabled();
+}
+
+void GuiBehind::setAlwaysOnTop(bool enabled) {
+    if (enabled == gSettings->alwaysOnTop()) return;
+    gSettings->saveAlwaysOnTop(enabled);
+#ifdef DESKTOP_APP
+    if (mView != nullptr) {
+        // Changing window flags hides the window: restore it in place
+        const QByteArray geometry = mView->saveGeometry();
+        const bool wasVisible = mView->isVisible();
+        mView->setWindowFlag(Qt::WindowStaysOnTopHint, enabled);
+        mView->restoreGeometry(geometry);
+        if (wasVisible) {
+            mView->show();
+            mView->raise();
+            mView->activateWindow();
+        }
+    }
+#endif
+    emit alwaysOnTopChanged();
+}
+
+bool GuiBehind::alwaysOnTop() {
+    return gSettings->alwaysOnTop();
 }
 
 void GuiBehind::setAutoMode(bool enabled) {

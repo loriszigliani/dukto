@@ -72,7 +72,7 @@ void Theme::setThemeColor(const QString &color)
 void Theme::setDarkMode(bool darkMode) {
     if (darkMode) {
         mTextColor = "#f2efed";
-        mDimmedTextColor = "#a8a29e";
+        mDimmedTextColor = "#b0aaa5";
         mBgColor = "#161616";
         mLighterBgColor = "#222222";
         mDarkerBgColor = "#0e0e0e";
@@ -83,7 +83,7 @@ void Theme::setDarkMode(bool darkMode) {
     } else {
         // In Show palette: off-white #faf7f6, black #161616
         mTextColor = "#161616";
-        mDimmedTextColor = "#6b6662";
+        mDimmedTextColor = "#5f5a56";
         mBgColor = "#faf7f6";
         mLighterBgColor = "#ffffff";
         mDarkerBgColor = "#ebe5e2";
