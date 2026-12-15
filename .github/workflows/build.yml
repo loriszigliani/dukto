@@ -9,8 +9,6 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,7 +23,7 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
 
       - name: Configure
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_UPDATER=ON
 
       - name: Build
         run: cmake --build build
@@ -37,15 +35,79 @@ jobs:
           Copy-Item build/dukto.exe LanBucket/LanBucket.exe
           windeployqt --release --qmldir qml/new --no-translations --no-system-d3d-compiler LanBucket/LanBucket.exe
           Copy-Item LICENSE.txt LanBucket/
+          # the in-app updater expects a "LanBucket" folder inside the zip
           Compress-Archive -Path LanBucket -DestinationPath LanBucket-windows-x64.zip
 
       - uses: actions/upload-artifact@v4
         with:
           name: LanBucket-windows-x64
-          path: LanBucket
+          path: LanBucket-windows-x64.zip
 
-      - name: Release (tags only)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+  macos:
+    runs-on: macos-14
+    env:
+      MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+      MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
         with:
-          files: LanBucket-windows-x64.zip
+          submodules: recursive
+
+      - name: Tag matches version.h
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          V=$(grep '^VERSION=' version.h | cut -d= -f2)
+          T="${GITHUB_REF_NAME#v}"
+          [ "$V" = "$T" ] || [ "$V" = "$T.0" ] || { echo "Tag $GITHUB_REF_NAME != version.h $V"; exit 1; }
+
+      - name: Install Qt
+        run: brew install qt
+
+      # Self-signed certificate: gives every release the same code identity, so
+      # macOS keeps the local-network permission across updates. Without the
+      # secrets the build falls back to an ad-hoc signature.
+      - name: Import signing certificate
+        if: env.MAC_CERT_P12 != ''
+        run: |
+          KC="$RUNNER_TEMP/sign.keychain-db"
+          security create-keychain -p ci "$KC"
+          security set-keychain-settings "$KC"
+          security unlock-keychain -p ci "$KC"
+          echo "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain macos/lanbucket-signing.pem
+          rm "$RUNNER_TEMP/cert.p12"
+          echo "SIGN_ID=LanBucket Self Signed" >> "$GITHUB_ENV"
+          echo "SIGN_KEYCHAIN=$KC" >> "$GITHUB_ENV"
+
+      - name: Build and package
+        run: ARCH=arm64 ./scripts/build-macos.sh
+
+      - name: Signature
+        run: codesign -dv dist/LanBucket.app 2>&1 | grep -E 'Authority|Signature' || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LanBucket-macos-arm64
+          path: |
+            dist/LanBucket-macos-arm64.zip
+            dist/LanBucket-macos-arm64.dmg
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: assets/*
+          generate_release_notes: true

@@ -24,23 +24,63 @@
 #include <QNetworkAccessManager>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonArray>
+#include <QSysInfo>
 
 #include "version.h"
+
+// GitHub "owner/repo" whose latest release is checked
+#define UPDATES_REPO "loriszigliani/dukto"
 
 UpdatesChecker::UpdatesChecker(QObject *parent) : QObject(parent)
 {
 }
 
+// Release package this build installs from
+QString UpdatesChecker::assetName()
+{
+#if defined(Q_OS_MACOS)
+    const QString arch = QSysInfo::currentCpuArchitecture() == "arm64" ? "arm64" : "x86_64";
+    return "LanBucket-macos-" + arch + ".zip";
+#elif defined(Q_OS_WIN)
+    return "LanBucket-windows-x64.zip";
+#else
+    return QString();
+#endif
+}
+
+// "6.3" / "v6.3.1" newer than this build?
+bool UpdatesChecker::isNewer(const QString &version)
+{
+    QString v = version;
+    if (v.startsWith('v') || v.startsWith('V')) v.remove(0, 1);
+    const QStringList parts = v.split('.');
+    QList<uint> ver;
+    for (const QString &s : parts) {
+        bool ok;
+        const uint n = s.toUInt(&ok);
+        if (!ok) break;
+        ver.append(n);
+    }
+    if (ver.isEmpty()) return false;
+    while (ver.size() < 3) ver.append(0);
+    const uint cur[3] = { VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH };
+    for (int i = 0; i < 3; i++) {
+        if (ver[i] != cur[i]) return ver[i] > cur[i];
+    }
+    return false;
+}
+
 void UpdatesChecker::check()
 {
     // Send check request
-    QNetworkRequest request(QUrl("https://api.github.com/repos/xuzhen/dukto/releases/latest"));
+    // LANBUCKET_UPDATES_API: test override (a local server serving a fake release)
+    const QString api = qEnvironmentVariable("LANBUCKET_UPDATES_API",
+        QStringLiteral("https://api.github.com/repos/" UPDATES_REPO "/releases/latest"));
+    QNetworkRequest request{QUrl(api)};
     request.setRawHeader("Accept", "application/vnd.github+json");
-#if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
-    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::SameOriginRedirectPolicy);
-#elif QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
-    request.setAttribute(QNetworkRequest::FollowRedirectsAttribute, true);
-#endif
+    request.setRawHeader("User-Agent", "LanBucket");
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     QNetworkAccessManager *nam = new QNetworkAccessManager();
     connect(nam, &QNetworkAccessManager::finished, this, &UpdatesChecker::updatedDataReady);
     connect(this, &UpdatesChecker::checkEnd, nam, &QNetworkAccessManager::deleteLater);
@@ -52,31 +92,30 @@ void UpdatesChecker::updatedDataReady(QNetworkReply *reply)
 {
     bool success = false;
     if (reply->error() == QNetworkReply::NoError) {
-        QByteArray data = reply->readAll();
         QJsonParseError error;
-        QJsonDocument release = QJsonDocument::fromJson(data, &error);
-        if (error.error == QJsonParseError::NoError && release.isObject()) {
-            QString tag = release.object().value("tag_name").toString();
+        const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll(), &error);
+        if (error.error == QJsonParseError::NoError && doc.isObject()) {
+            const QJsonObject release = doc.object();
+            QString tag = release.value("tag_name").toString();
             if (!tag.isEmpty()) {
-                const QStringList list = tag.remove(QChar('v')).split(QChar('.'));
-                QList<uint> ver;
-                for (const QString &s : list) {
-                    bool ok;
-                    ver.append(s.toUInt(&ok));
-                    if (!ok) {
-                        break;
-                    }
-                }
-                while (ver.size() < 3) {
-                    ver.append(0);
-                }
-                if (ver[0] > VERSION_MAJOR || (ver[0] == VERSION_MAJOR && (ver[1] > VERSION_MINOR || (ver[1] == VERSION_MINOR && ver[2] > VERSION_PATCH)))) {
-                    emit updatesAvailable(tag);
-                }
                 success = true;
+                if (isNewer(tag)) {
+                    if (tag.startsWith('v')) tag.remove(0, 1);
+                    QString assetUrl;
+                    const QString wanted = assetName();
+                    const QJsonArray assets = release.value("assets").toArray();
+                    for (const QJsonValue &a : assets) {
+                        if (a.toObject().value("name").toString() == wanted) {
+                            assetUrl = a.toObject().value("browser_download_url").toString();
+                            break;
+                        }
+                    }
+                    emit updatesAvailable(tag, assetUrl, release.value("html_url").toString());
+                }
             }
         }
     }
+    reply->deleteLater();
     emit checkEnd(success);
 }
 #endif

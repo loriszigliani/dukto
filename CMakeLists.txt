@@ -151,6 +151,8 @@ endif()
 if(USE_UPDATER)
     list(APPEND DUKTO_SRC updateschecker.cpp)
     list(APPEND DUKTO_HDR updateschecker.h)
+    list(APPEND DUKTO_SRC updateinstaller.cpp)
+    list(APPEND DUKTO_HDR updateinstaller.h)
 endif()
 
 if(WIN32)

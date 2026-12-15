@@ -27,6 +27,7 @@
 
 #ifdef UPDATER
 #include "updateschecker.h"
+#include "updateinstaller.h"
 #endif
 
 #ifdef Q_OS_ANDROID
@@ -823,10 +824,61 @@ void GuiBehind::discoveryNeighbors()
 }
 
 // Show updates message
-void GuiBehind::showUpdatesMessage(const QString &version)
+void GuiBehind::showUpdatesMessage(const QString &version, const QString &assetUrl, const QString &pageUrl)
 {
-    setShowUpdateBanner(true);
+    mUpdateAssetUrl = assetUrl;
+    mUpdatePageUrl = pageUrl;
     setLatestVersion(version);
+    setUpdateState("available");
+    setShowUpdateBanner(true);
+}
+
+void GuiBehind::setUpdateState(const QString &state, const QString &error)
+{
+    mUpdateState = state;
+    mUpdateError = error;
+    emit updateStateChanged();
+}
+
+// "Aggiorna": download the package, then a helper swaps the app and restarts it
+void GuiBehind::installUpdate()
+{
+#ifdef UPDATER
+    if (mUpdateState == "downloading") return;
+    if (overlayState() == "progress") {
+        setUpdateState("error", "Aspetta la fine del trasferimento in corso.");
+        return;
+    }
+    UpdateInstaller *installer = new UpdateInstaller(this);
+    connect(installer, &UpdateInstaller::progress, this, [this](double f) {
+        mUpdateProgress = f;
+        emit updateStateChanged();
+    });
+    connect(installer, &UpdateInstaller::failed, this, [this, installer](const QString &reason) {
+        setUpdateState("error", reason);
+        installer->deleteLater();
+    });
+    connect(installer, &UpdateInstaller::readyToRestart, this, [this]() {
+        gSettings->saveWindowGeometry(mView->saveGeometry());
+        mView->hide();   // close-to-tray would otherwise keep the app alive
+        QTimer::singleShot(0, qApp, &QCoreApplication::quit);
+    });
+    mUpdateProgress = 0;
+    setUpdateState("downloading");
+    installer->start(mUpdateAssetUrl);
+#endif
+}
+
+void GuiBehind::dismissUpdate()
+{
+    if (mUpdateState == "downloading") return;
+    setShowUpdateBanner(false);
+}
+
+void GuiBehind::openUpdatePage()
+{
+    QDesktopServices::openUrl(QUrl(mUpdatePageUrl.isEmpty()
+        ? QStringLiteral("https://github.com/loriszigliani/dukto/releases/latest") : mUpdatePageUrl));
 }
 
 // Abort current transfer while sending data
@@ -1446,7 +1498,7 @@ void GuiBehind::setThemeMode(bool darkMode) {
 void GuiBehind::checkUpdates(bool forceCheck) {
     if (forceCheck == false) {
         QDate date = gSettings->checkDate();
-        if (date.isValid() && date.addDays(7) > QDate::currentDate()) {
+        if (date.isValid() && date.addDays(1) > QDate::currentDate()) {
             return;
         }
     }

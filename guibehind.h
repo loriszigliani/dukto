@@ -56,6 +56,10 @@ class GuiBehind : public QObject
     Q_PROPERTY(QString messagePageBackState READ messagePageBackState WRITE setMessagePageBackState NOTIFY messagePageBackStateChanged)
     Q_PROPERTY(bool showTermsOnStart READ showTermsOnStart WRITE setShowTermsOnStart NOTIFY showTermsOnStartChanged)
     Q_PROPERTY(bool showUpdateBanner READ showUpdateBanner WRITE setShowUpdateBanner NOTIFY showUpdateBannerChanged)
+    // "" | "available" | "downloading" | "error"
+    Q_PROPERTY(QString updateState READ updateState NOTIFY updateStateChanged)
+    Q_PROPERTY(double updateProgress READ updateProgress NOTIFY updateStateChanged)
+    Q_PROPERTY(QString updateError READ updateError NOTIFY updateStateChanged)
     Q_PROPERTY(QString latestVersion READ latestVersion NOTIFY latestVersionChanged)
     Q_PROPERTY(QString buddyName READ buddyName WRITE setBuddyName NOTIFY buddyNameChanged)
     Q_PROPERTY(QString buddyAvatar READ buddyAvatar NOTIFY buddyAvatarChanged)
@@ -172,6 +176,7 @@ Q_SIGNALS:
     void messagePageBackStateChanged();
     void showTermsOnStartChanged();
     void showUpdateBannerChanged();
+    void updateStateChanged();
     void latestVersionChanged();
     void buddyNameChanged();
     void buddyAvatarChanged();
@@ -237,6 +242,12 @@ public:
     Q_INVOKABLE void refreshNeighbors();
     Q_INVOKABLE void pasteDestinationIp();
     Q_INVOKABLE void showProfilePage();
+    Q_INVOKABLE void installUpdate();
+    Q_INVOKABLE void dismissUpdate();
+    Q_INVOKABLE void openUpdatePage();
+    QString updateState() { return mUpdateState; }
+    double updateProgress() { return mUpdateProgress; }
+    QString updateError() { return mUpdateError; }
     Q_INVOKABLE void selectAvatar();
     Q_INVOKABLE void resetBuddy();
     Q_INVOKABLE bool canShowNotification(bool show);
@@ -249,7 +260,7 @@ private Q_SLOTS:
     void clipboardChanged();
     void remoteDestinationAddressHandler();
     void overlayStateHandler();
-    void showUpdatesMessage(const QString &version);
+    void showUpdatesMessage(const QString &version, const QString &assetUrl = QString(), const QString &pageUrl = QString());
     void sendScreenStage2();
     void discoveryNeighbors();
     void appStateHandler(Qt::ApplicationState state);
@@ -286,6 +297,12 @@ private:
     QString mMessagePageBackState;
     bool mShowUpdateBanner;
     QString mLatestVersion;
+    QString mUpdateState;
+    double mUpdateProgress = 0;
+    QString mUpdateError;
+    QString mUpdateAssetUrl;
+    QString mUpdatePageUrl;
+    void setUpdateState(const QString &state, const QString &error = QString());
     QString mScreenTempPath;
     QString mInitError;
     QString mInitErrorAction;

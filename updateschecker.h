@@ -31,9 +31,13 @@ class UpdatesChecker : public QObject
 public:
     explicit UpdatesChecker(QObject *parent = nullptr);
     void check();
+    static QString assetName();   // e.g. "LanBucket-macos-arm64.zip"
+    static bool isNewer(const QString &version);
 
 Q_SIGNALS:
-    void updatesAvailable(QString version);
+    // version without "v"; assetUrl is the package for this platform
+    // (empty if the release has none); pageUrl is the release page
+    void updatesAvailable(QString version, QString assetUrl, QString pageUrl);
     void checkEnd(bool success);
 
 private Q_SLOTS:

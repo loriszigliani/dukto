@@ -147,11 +147,6 @@ Rectangle {
             }
         }
 
-        UpdatesBox {
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 100
-        }
 
         // Pages opened from the list (send, text, settings, progress...): over the
         // right column in the wide layout, over everything in the narrow one.
@@ -162,6 +157,13 @@ Rectangle {
             width: duktoInner.wide ? duktoInner.width - duktoInner.leftWidth - 1 : duktoInner.width
             height: duktoInner.height - (duktoInner.wide ? duktoInner.topHeight : 0)
             onAboutRequested: duktoInner.gotoPage("about")
+        }
+
+        UpdatesBox {
+            z: 20
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 16
         }
     }
 
