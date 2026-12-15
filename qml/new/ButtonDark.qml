@@ -23,9 +23,16 @@ Rectangle {
     width: 150
     height: 36
     radius: 10
-    border.color: buttonEnabled ? theme.themeColor : theme.disabledColor
-    border.width: 1.5
-    color: buttonArea.containsMouse ? (buttonArea.pressed ? theme.darkerBgColor : theme.lighterBgColor) : "transparent"
+    // primary: the one filled purple action of a page; others are neutral
+    property bool primary: false
+    readonly property color purple: theme.themeColor
+    readonly property color labelColor: !buttonEnabled ? theme.disabledColor : (primary ? "#ffffff" : theme.textColor)
+    border.color: !buttonEnabled ? theme.borderColor : (primary ? theme.themeColor : theme.disabledColor)
+    border.width: primary ? 0 : 1
+    color: primary
+        ? (!buttonEnabled ? theme.borderColor : (buttonArea.pressed ? Qt.darker(purple, 1.2) : (buttonArea.containsMouse ? Qt.darker(purple, 1.1) : purple)))
+        : (buttonArea.containsMouse ? (buttonArea.pressed ? theme.darkerBgColor : theme.lighterBgColor) : "transparent")
+    Behavior on color { ColorAnimation { duration: 150 } }
     clip: true
 
     property bool buttonEnabled: true
@@ -40,13 +47,13 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         name: button.icon
         size: 18
-        color: buttonEnabled ? theme.themeColor : theme.disabledColor
+        color: button.labelColor
     }
 
     SText {
         id: textLabel
         anchors.fill: parent
-        color: buttonEnabled ? theme.themeColor : theme.disabledColor
+        color: button.labelColor
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.pixelSize: 14

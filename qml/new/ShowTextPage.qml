@@ -173,6 +173,7 @@ Rectangle {
         anchors.leftMargin: 12
         anchors.bottomMargin: 14
         width: 120
+        primary: true
         icon: "upload"
         label: "Invia"
         visible: guiBehind.textSnippetSending

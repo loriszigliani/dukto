@@ -190,90 +190,68 @@ Flickable {
             id: labelAction
             anchors.left: localBuddy.left
             anchors.top: localBuddy.bottom
-            anchors.topMargin: 35
-            font.pixelSize: 17
-            color: theme.textColor
+            anchors.topMargin: 28
+            font.pixelSize: 15
+            color: theme.dimmedTextColor
             text: "Cosa vuoi inviare?"
         }
 
         ButtonDark {
-            id: buttonSendText
-            anchors.top: labelAction.bottom
-            anchors.topMargin: 15
-            anchors.left: localBuddy.left
-            anchors.right: localBuddy.right
-            buttonEnabled: guiBehind.currentTransferBuddy !== ""
-            label: "Invia testo"
-            icon: "message"
-            Connections {
-                function onClicked() {
-                    sendPage.showTextPage();
-                }
-            }
-        }
-
-        ButtonDark {
-            id: buttonSendClipboardText
-            anchors.top: buttonSendText.bottom
-            anchors.topMargin: 15
-            anchors.left: localBuddy.left
-            anchors.right: localBuddy.right
-            label: "Invia testo dagli appunti"
-            icon: "clipboard-text"
-            buttonEnabled: guiBehind.clipboardTextAvailable && (guiBehind.currentTransferBuddy !== "")
-            Connections {
-                function onClicked() {
-                    guiBehind.sendClipboardText()
-                }
-            }
-        }
-
-        ButtonDark {
             id: buttonSendFiles
-            anchors.top: buttonSendClipboardText.bottom
-            anchors.topMargin: 15
+            anchors.top: labelAction.bottom
+            anchors.topMargin: 12
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
+            height: 44
+            primary: true
             buttonEnabled: guiBehind.currentTransferBuddy !== ""
-            label: "Invia file"
+            label: "Scegli file da inviare"
             icon: "file"
-            Connections {
-                function onClicked() {
-                    guiBehind.sendSomeFiles()
-                }
-            }
+            onClicked: guiBehind.sendSomeFiles()
         }
 
-        ButtonDark {
-            id: buttonSendFolder
+        Grid {
+            id: secondaryActions
             anchors.top: buttonSendFiles.bottom
-            anchors.topMargin: 15
+            anchors.topMargin: 12
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
-            buttonEnabled: guiBehind.currentTransferBuddy !== ""
-            label: "Invia una cartella"
-            icon: "folder-up"
-            Connections {
-                function onClicked() {
-                    guiBehind.sendFolder()
-                }
-            }
-        }
+            columns: 2
+            spacing: 12
+            readonly property int cellWidth: (width - spacing) / 2
 
-        ButtonDark {
-            id: buttonSendScreen
-            visible: guiBehind.isDesktopApp()
-            anchors.top: buttonSendFolder.bottom
-            anchors.topMargin: 15
-            anchors.left: localBuddy.left
-            anchors.right: localBuddy.right
-            buttonEnabled: guiBehind.currentTransferBuddy !== ""
-            label: "Invia uno screenshot"
-            icon: "screenshot"
-            Connections {
-                function onClicked() {
-                    guiBehind.sendScreen()
-                }
+            ButtonDark {
+                id: buttonSendFolder
+                width: secondaryActions.cellWidth
+                buttonEnabled: guiBehind.currentTransferBuddy !== ""
+                label: "Cartella"
+                icon: "folder-up"
+                onClicked: guiBehind.sendFolder()
+            }
+            ButtonDark {
+                id: buttonSendText
+                width: secondaryActions.cellWidth
+                buttonEnabled: guiBehind.currentTransferBuddy !== ""
+                label: "Testo"
+                icon: "message"
+                onClicked: sendPage.showTextPage()
+            }
+            ButtonDark {
+                id: buttonSendClipboardText
+                width: secondaryActions.cellWidth
+                label: "Testo dagli appunti"
+                icon: "clipboard-text"
+                buttonEnabled: guiBehind.clipboardTextAvailable && (guiBehind.currentTransferBuddy !== "")
+                onClicked: guiBehind.sendClipboardText()
+            }
+            ButtonDark {
+                id: buttonSendScreen
+                visible: guiBehind.isDesktopApp()
+                width: secondaryActions.cellWidth
+                buttonEnabled: guiBehind.currentTransferBuddy !== ""
+                label: "Screenshot"
+                icon: "screenshot"
+                onClicked: guiBehind.sendScreen()
             }
         }
 
@@ -282,10 +260,10 @@ Flickable {
             visible: guiBehind.isDesktopApp()
             anchors.left: localBuddy.left
             anchors.right: localBuddy.right
-            anchors.top: buttonSendScreen.bottom
+            anchors.top: secondaryActions.bottom
             anchors.topMargin: 20
             wrapMode: Text.Wrap
-            font.pixelSize: 14
+            font.pixelSize: 13
             color: theme.dimmedTextColor
             text: "Oppure trascina file e cartelle su questa finestra per inviarli."
         }
