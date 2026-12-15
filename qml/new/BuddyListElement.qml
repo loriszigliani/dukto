@@ -23,15 +23,22 @@ import QtQuick 2.14
 Item {
     id: card
     width: parent == null ? 0 : parent.width
-    // grows when the subtitle wraps (e.g. own card with several IPs)
-    height: Math.max(76, buddyUsernameText.height + 4 + buddySystemText.height + 28)
+    // rowStyle: compact row of the devices column (me and IP entries live in its footer)
+    property bool rowStyle: false
+    readonly property bool hiddenRow: rowStyle && (isMe || isIpEntry)
+    visible: !hiddenRow
+    // card grows when the subtitle wraps (e.g. own card with several IPs)
+    height: hiddenRow ? 0 : (rowStyle ? 60 : Math.max(76, buddyUsernameText.height + 4 + buddySystemText.height + 28))
+    readonly property color purple: theme.themeColor
+    readonly property bool selected: rowStyle && destinationBuddy.ip === buddyIp
+        && ["send", "showtext", "message", "progress"].indexOf(guiBehind.overlayState) >= 0
 
     property string buddyIp
     property alias buddyGeneric: genericHolder.genericSource
     property alias buddyAvatar: buddyAvatarImage.source
     property string buddyOsLogo
     property alias buddyUsername: buddyUsernameText.text
-    property alias buddySystem: buddySystemText.text
+    property string buddySystem
     property string buddyPlatform
     property bool buddyShowBack: false
 
@@ -51,16 +58,21 @@ Item {
         : platformLower === "android" ? "brand-android"
         : platformLower === "linux" ? "brand-ubuntu" : ""
 
-    readonly property color cardColor: dropHover ? theme.lighterBgColor
+    readonly property color cardColor: rowStyle
+        ? (dropHover ? Qt.rgba(purple.r, purple.g, purple.b, 0.14)
+           : selected ? Qt.rgba(purple.r, purple.g, purple.b, 0.08)
+           : (cardMouse.containsMouse ? theme.darkerBgColor : "transparent"))
+        : dropHover ? theme.lighterBgColor
         : (cardMouse.containsMouse && !isMe && !isStatic ? theme.lighterBgColor : (isMe ? "transparent" : theme.bgColor))
 
     Rectangle {
         id: bg
         anchors.fill: parent
-        anchors.rightMargin: 16
-        radius: 14
+        anchors.rightMargin: card.rowStyle ? 12 : 16
+        anchors.leftMargin: card.rowStyle ? -8 : 0
+        radius: card.rowStyle ? 8 : 14
         color: card.cardColor
-        border.width: card.dropHover ? 2 : 1
+        border.width: card.rowStyle ? (card.dropHover ? 1.5 : 0) : (card.dropHover ? 2 : 1)
         border.color: card.dropHover ? theme.themeColor
                      : (card.isMe ? "transparent" : theme.borderColor)
         Behavior on color { ColorAnimation { duration: 150 } }
@@ -69,22 +81,22 @@ Item {
         Item {
             id: avatar
             anchors.left: parent.left
-            anchors.leftMargin: 14
+            anchors.leftMargin: card.rowStyle ? 8 : 14
             anchors.verticalCenter: parent.verticalCenter
-            width: 48
-            height: 48
+            width: card.rowStyle ? 36 : 48
+            height: width
 
             Rectangle {
                 id: genericHolder
                 property string genericSource
                 anchors.fill: parent
-                radius: 12
+                radius: card.rowStyle ? 10 : 12
                 color: card.isIpEntry || card.dropHover ? theme.themeColor : theme.darkerBgColor
                 visible: buddyAvatarImage.status !== Image.Ready || card.isIpEntry
                 Icon {
                     anchors.centerIn: parent
                     name: card.dropHover ? "upload" : card.deviceIcon
-                    size: 24
+                    size: card.rowStyle ? 20 : 24
                     color: card.isIpEntry || card.dropHover ? "#ffffff" : theme.textColor
                 }
             }
@@ -103,7 +115,7 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width + 8
                 height: parent.height + 8
-                radius: 16
+                radius: card.rowStyle ? 13 : 16
                 color: "transparent"
                 border.width: 4
                 border.color: card.isMe ? theme.bgColor : bg.color
@@ -116,15 +128,15 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.rightMargin: -5
                 anchors.bottomMargin: -5
-                width: 20
-                height: 20
-                radius: 10
+                width: card.rowStyle ? 17 : 20
+                height: width
+                radius: width / 2
                 color: theme.lighterBgColor
                 border.color: theme.borderColor
                 Icon {
                     anchors.centerIn: parent
                     name: card.osIcon
-                    size: 13
+                    size: card.rowStyle ? 11 : 13
                     color: theme.textColor
                 }
             }
@@ -133,27 +145,29 @@ Item {
         SText {
             id: buddyUsernameText
             anchors.left: avatar.right
-            anchors.leftMargin: 14
-            anchors.right: card.isMe || card.isStatic ? parent.right : chevron.left
+            anchors.leftMargin: card.rowStyle ? 12 : 14
+            anchors.right: card.isMe || card.isStatic ? parent.right : (card.rowStyle ? onlineDot.left : chevron.left)
             anchors.rightMargin: card.isMe || card.isStatic ? 14 : 8
             anchors.top: parent.top
             anchors.topMargin: Math.max(0, (parent.height - height - 4 - buddySystemText.height) / 2)
-            font.pixelSize: 17
+            font.pixelSize: card.rowStyle ? 15 : 17
             font.family: duktofont.name
             elide: Text.ElideRight
-            color: theme.textColor
+            color: card.selected ? theme.themeColor : theme.textColor
         }
         SText {
             id: buddySystemText
             visible: !card.dropHover
+            // rows: IP first so it is never cut ("192.168.8.115 · WORKSTATION01")
+            text: card.rowStyle ? card.buddySystem.split(" · ").reverse().join(" · ") : card.buddySystem
             anchors.left: buddyUsernameText.left
             anchors.right: buddyUsernameText.right
             anchors.top: buddyUsernameText.bottom
             anchors.topMargin: 4
-            font.pixelSize: 13
-            wrapMode: Text.WordWrap
-            maximumLineCount: 2
+            wrapMode: card.rowStyle ? Text.NoWrap : Text.WordWrap
+            maximumLineCount: card.rowStyle ? 1 : 2
             elide: Text.ElideRight
+            font.pixelSize: card.rowStyle ? 12 : 13
             color: theme.dimmedTextColor
         }
         SText {
@@ -166,6 +180,19 @@ Item {
             color: theme.themeColor
         }
 
+        // "in rete" dot
+        Rectangle {
+            id: onlineDot
+            visible: card.rowStyle
+            anchors.right: chevron.left
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            width: 8
+            height: 8
+            radius: 4
+            color: "#1d9e75"
+        }
+
         Icon {
             id: chevron
             anchors.right: parent.right
@@ -175,6 +202,17 @@ Item {
             size: 16
             color: theme.dimmedTextColor
         }
+    }
+
+    // row separator (devices column)
+    Rectangle {
+        visible: card.rowStyle && !card.selected && !card.dropHover
+        anchors.left: parent.left
+        anchors.leftMargin: 48
+        anchors.right: bg.right
+        anchors.bottom: parent.bottom
+        height: 1
+        color: theme.borderColor
     }
 
     DropArea {

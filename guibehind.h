@@ -62,6 +62,10 @@ class GuiBehind : public QObject
     Q_PROPERTY(bool showNotification READ showNotification WRITE setShowNotification NOTIFY showNotificationChanged)
     Q_PROPERTY(bool closeToTray READ closeToTray WRITE setCloseToTray NOTIFY closeToTrayChanged)
     Q_PROPERTY(bool alwaysOnTop READ alwaysOnTop WRITE setAlwaysOnTop NOTIFY alwaysOnTopChanged)
+    Q_PROPERTY(int peerCount READ peerCount NOTIFY buddiesChanged)
+    Q_PROPERTY(QString myName READ myName NOTIFY buddiesChanged)
+    Q_PROPERTY(QString myAddressLine READ myAddressLine NOTIFY buddiesChanged)
+    Q_PROPERTY(QString myAvatar READ myAvatar NOTIFY buddiesChanged)
     Q_PROPERTY(bool autoMode READ autoMode WRITE setAutoMode NOTIFY autoModeChanged)
     Q_PROPERTY(bool darkMode READ darkMode WRITE setDarkMode NOTIFY darkModeChanged)
 #ifdef UPDATER
@@ -128,6 +132,10 @@ public:
     bool closeToTray();
     void setAlwaysOnTop(bool enabled);
     bool alwaysOnTop();
+    int peerCount();
+    QString myName();
+    QString myAddressLine();
+    QString myAvatar();
     void setAutoMode(bool enabled);
     bool autoMode();
     void setDarkMode(bool darkMode);
@@ -169,6 +177,7 @@ Q_SIGNALS:
     void showNotificationChanged();
     void closeToTrayChanged();
     void alwaysOnTopChanged();
+    void buddiesChanged();
     void autoModeChanged();
     void darkModeChanged();
     void autoCheckChanged();

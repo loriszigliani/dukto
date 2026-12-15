@@ -40,6 +40,7 @@ public:
     QString getMeGenericAvatar();
     QString buddyNameByIp(const QString &ip);
     QStandardItem* buddyByIp(const QString &ip);
+    QStandardItem* meItem() { return mMeItem; }
     QString fistBuddyIp();
 
     enum BuddyRoles {

@@ -74,6 +74,12 @@ GuiBehind::GuiBehind() : QObject(nullptr)
     // Add "Ip" entry
     mBuddiesList.addIpElement();
 
+    // Devices column header/footer follow the list
+    connect(&mBuddiesList, &QAbstractItemModel::rowsInserted, this, &GuiBehind::buddiesChanged);
+    connect(&mBuddiesList, &QAbstractItemModel::rowsRemoved, this, &GuiBehind::buddiesChanged);
+    connect(&mBuddiesList, &QAbstractItemModel::dataChanged, this, &GuiBehind::buddiesChanged);
+    connect(&mBuddiesList, &QAbstractItemModel::modelReset, this, &GuiBehind::buddiesChanged);
+
     // Mini web server
     mMiniWebServer = new MiniWebServer(NETWORK_PORT + 1);
 
@@ -1110,6 +1116,32 @@ void GuiBehind::setAlwaysOnTop(bool enabled) {
 
 bool GuiBehind::alwaysOnTop() {
     return gSettings->alwaysOnTop();
+}
+
+// Peers in the list, without the "me" and "Connessione IP" entries
+int GuiBehind::peerCount() {
+    int n = mBuddiesList.rowCount();
+    if (mBuddiesList.meItem() != nullptr) n--;
+    if (mBuddiesList.buddyByIp("IP") != nullptr) n--;
+    return qMax(0, n);
+}
+
+QString GuiBehind::myName() {
+    QStandardItem *me = mBuddiesList.meItem();
+    if (me == nullptr) return QString();
+    QString name = me->data(BuddyListItemModel::Username).toString();
+    name.remove(QStringLiteral(" (tu)"));
+    return name;
+}
+
+QString GuiBehind::myAddressLine() {
+    QStandardItem *me = mBuddiesList.meItem();
+    return me == nullptr ? QString() : me->data(BuddyListItemModel::System).toString();
+}
+
+QString GuiBehind::myAvatar() {
+    QStandardItem *me = mBuddiesList.meItem();
+    return me == nullptr ? QString() : me->data(BuddyListItemModel::Avatar).toString();
 }
 
 void GuiBehind::setAutoMode(bool enabled) {
