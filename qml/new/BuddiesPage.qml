@@ -72,9 +72,12 @@ Item {
         DropArea {
             id: zoneDrop
             anchors.fill: parent
-            onEntered: function(drag) { drag.accept(Qt.CopyAction) }
+            onEntered: function(drag) {
+                if (guiBehind.canSendToDevice() && drag.hasUrls) drag.accept(Qt.CopyAction);
+                else drag.accepted = false;
+            }
             onDropped: function(drop) {
-                if (!drop.hasUrls) return;
+                if (!drop.hasUrls || !guiBehind.canSendToDevice()) return;
                 drop.accept(Qt.CopyAction);
                 if (guiBehind.canAcceptDrop())
                     guiBehind.sendDroppedUrls(drop.urls);

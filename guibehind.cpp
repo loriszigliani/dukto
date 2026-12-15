@@ -387,6 +387,10 @@ void GuiBehind::refreshIpList()
 
 void GuiBehind::showSendPage(const QString &ip)
 {
+    // the devices column stays visible in the wide layout: never leave a
+    // running transfer, the terms page or an init error from here
+    if (isBusy()) return;
+
     // Check for a buddy with the provided IP address
     QStandardItem *buddy = mBuddiesList.buddyByIp(ip);
     if (buddy == nullptr) return;
@@ -708,6 +712,13 @@ void GuiBehind::overlayStateHandler() {
 // drag and drop for files to send
 // A device row accepts a drop unless something must not be interrupted.
 // In the two-column layout the list stays visible next to other pages.
+// Screens that must not be left by clicking the list or the top bar
+bool GuiBehind::isBusy()
+{
+    const QString state = overlayState();
+    return state == "progress" || state == "termspage" || state == "initerr";
+}
+
 bool GuiBehind::canSendToDevice()
 {
     const QString state = overlayState();
@@ -1341,6 +1352,7 @@ void GuiBehind::pasteDestinationIp() {
 }
 
 void GuiBehind::showProfilePage() {
+    if (isBusy()) return;
     emit gotoProfilePage();
 }
 

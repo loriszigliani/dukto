@@ -72,6 +72,17 @@ Item {
         clip: true
         model: recentListData
         section.property: "day"
+        // "yyyy-MM-dd" -> "Oggi" / "Ieri" / "12 dicembre 2026", checked when shown
+        function dayLabel(iso) {
+            const d = new Date(iso + "T00:00:00");
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const diff = Math.round((today - d) / 86400000);
+            if (diff === 0) return "Oggi";
+            if (diff === 1) return "Ieri";
+            const months = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+                            "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+            return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+        }
         section.delegate: Item {
             width: ListView.view.width
             height: 32
@@ -79,7 +90,7 @@ Item {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 6
-                text: section
+                text: recentList.dayLabel(section)
                 font.pixelSize: 12
                 color: theme.dimmedTextColor
             }

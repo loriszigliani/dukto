@@ -31,7 +31,8 @@ Item {
     height: hiddenRow ? 0 : (rowStyle ? 60 : Math.max(76, buddyUsernameText.height + 4 + buddySystemText.height + 28))
     readonly property color purple: theme.themeColor
     readonly property bool selected: rowStyle && destinationBuddy.ip === buddyIp
-        && ["send", "showtext", "message", "progress"].indexOf(guiBehind.overlayState) >= 0
+        && (["send", "showtext", "message"].indexOf(guiBehind.overlayState) >= 0
+            || (guiBehind.overlayState === "progress" && guiBehind.currentTransferSending))
 
     property string buddyIp
     property alias buddyGeneric: genericHolder.genericSource

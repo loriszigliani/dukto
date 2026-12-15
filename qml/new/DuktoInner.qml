@@ -37,6 +37,8 @@ Rectangle {
         state = page;
     }
 
+    // transfer running, terms or init error on screen: list and top bar inert
+    readonly property bool busy: ["progress", "termspage", "initerr"].indexOf(guiBehind.overlayState) >= 0
     readonly property bool showBuddies: wide || state === "buddies"
     readonly property bool showRecent: state === "recent" || (wide && state === "buddies")
     readonly property bool showAbout: state === "about"
@@ -44,6 +46,7 @@ Rectangle {
     TabBar {
         id: tabBar
         z: 10   // hover hints above the pages
+        enabled: !inner.busy
         wide: inner.wide
         leftWidth: inner.leftWidth
         anchors.top: parent.top
@@ -61,7 +64,7 @@ Rectangle {
 
     BuddiesPage {
         id: buddiesPage
-        enabled: inner.showBuddies
+        enabled: inner.showBuddies && !inner.busy
         opacity: inner.showBuddies ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 180 } }
