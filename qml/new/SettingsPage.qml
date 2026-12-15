@@ -73,13 +73,25 @@ Flickable {
         }
 
         SText {
+            id: secReceive
+            anchors.top: parent.top
+            anchors.topMargin: 72
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            text: "Ricezione"
+            font.pixelSize: 12
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 0.6
+            color: theme.dimmedTextColor
+        }
+        SText {
             id: labelPath
             anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.leftMargin: 17
-            anchors.topMargin: 70
-            font.pixelSize: 16
-            text: "Salva i file ricevuti in:"
+            anchors.top: secReceive.bottom
+            anchors.leftMargin: 20
+            anchors.topMargin: 10
+            font.pixelSize: 14
+            text: "Salva i file ricevuti in"
             color: theme.textColor
         }
 
@@ -88,12 +100,13 @@ Flickable {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: labelPath.bottom
-            anchors.leftMargin: 17
-            anchors.rightMargin: 17
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
             anchors.topMargin: 8
-            height: 32
+            height: 36
             radius: 8
-            color: theme.themeColor
+            color: theme.lighterBgColor
+            border.color: theme.borderColor
             clip: true
 
             Image {
@@ -109,7 +122,8 @@ Flickable {
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideMiddle
-                font.pixelSize: 12
+                font.pixelSize: 13
+                color: theme.textColor
                 text: guiBehind.destPath
             }
         }
@@ -117,9 +131,11 @@ Flickable {
         ButtonDark {
             id: buttonPath
             anchors.right: parent.right
-            anchors.rightMargin: 17
+            anchors.rightMargin: 20
             anchors.top: textPath.bottom
             anchors.topMargin: 10
+            width: 170
+            icon: "folder"
             label: "Cambia cartella"
             Connections {
                 function onClicked() {
@@ -283,11 +299,23 @@ Flickable {
             }
         }
 
+        SText {
+            id: secLook
+            anchors.top: buttonPath.bottom
+            anchors.topMargin: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            text: "Aspetto"
+            font.pixelSize: 12
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 0.6
+            color: theme.dimmedTextColor
+        }
         CheckBox {
             id: tmswitch
-            anchors.top: buttonPath.bottom
+            anchors.top: secLook.bottom
             anchors.left: labelPath.left
-            anchors.topMargin: 25
+            anchors.topMargin: 10
             text: "Tema chiaro/scuro automatico"
             checked: guiBehind.autoMode
 
@@ -341,11 +369,23 @@ Flickable {
             }
         }
 
+        SText {
+            id: secSystem
+            anchors.top: modeSwitch.bottom
+            anchors.topMargin: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            text: "Sistema"
+            font.pixelSize: 12
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 0.6
+            color: theme.dimmedTextColor
+        }
         CheckBox {
             id: nswitch
-            anchors.top: modeSwitch.bottom
+            anchors.top: secSystem.bottom
             anchors.left: labelPath.left
-            anchors.topMargin: 15
+            anchors.topMargin: 10
             text: "Attiva notifiche"
             checked: guiBehind.showNotification
             canToggle: function() {
@@ -382,7 +422,7 @@ Flickable {
             anchors.left: labelPath.left
             anchors.topMargin: 15
             text: "Controlla aggiornamenti"
-            checked: guiBehind.autoCheck
+            checked: guiBehind.autoCheck === true
 
             Connections {
                 function onClicked(checked) {
@@ -390,14 +430,26 @@ Flickable {
                 }
             }
         }
+        SText {
+            id: secMore
+            anchors.top: settingsPage.lastSwitch.bottom
+            anchors.topMargin: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            text: "Altro"
+            font.pixelSize: 12
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 0.6
+            color: theme.dimmedTextColor
+        }
         Column {
             id: linksBox
-            anchors.top: settingsPage.lastSwitch.bottom
-            anchors.topMargin: 28
+            anchors.top: secMore.bottom
+            anchors.topMargin: 10
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: 17
-            anchors.rightMargin: 17
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
             spacing: 8
 
             Repeater {
@@ -407,8 +459,8 @@ Flickable {
                 ]
                 delegate: Rectangle {
                     width: linksBox.width
-                    height: 46
-                    radius: 12
+                    height: 44
+                    radius: 8
                     color: rowMouse.containsMouse ? theme.lighterBgColor : "transparent"
                     border.color: theme.borderColor
 
@@ -418,7 +470,7 @@ Flickable {
                         anchors.leftMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         name: modelData.icon
-                        color: theme.themeColor
+                        color: theme.textColor
                     }
                     SText {
                         anchors.left: rowIcon.right
